@@ -1,8 +1,9 @@
-import { C, Scene, Part, Cursor, TAU, line, box, text, lift, W, H } from '../render/primitives'
+import { unproject } from './projection'
+import { C, Scene, Part, Cursor, TAU, line, box, text, lift } from '../render/primitives'
 import { frame } from '../render/components'
 import { HOLES } from '../sim/breadboard'
 import type { BreadboardHole } from '../types'
-export function drawLoupe(c: C, s: Scene, w: number, drawScene: (c: C, s: Scene) => void) {
+export function drawLoupe(c: C, s: Scene, w: number, base: HTMLCanvasElement) {
   const d = s.drag
   if (!d) return
   const R = 54
@@ -19,11 +20,10 @@ export function drawLoupe(c: C, s: Scene, w: number, drawScene: (c: C, s: Scene)
   c.fillStyle = '#14211f'
   c.fill()
   c.clip()
-  const z = s.view.s * 2.5
+  const z = 2.25
   c.translate(x, y)
   c.scale(z, z)
-  c.translate(-d.wx, -d.wy)
-  drawScene(c, s)
+  c.drawImage(base, -d.px, -d.py, base.clientWidth, base.clientHeight)
   c.restore()
   c.save()
   c.beginPath()
@@ -58,11 +58,11 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
     dx = 0,
     dy = 0
   function local(e: PointerEvent) {
-    const rect = cv.getBoundingClientRect(),
+    const rect = cv.parentElement!.getBoundingClientRect(),
       v = state.view
     const px = e.clientX - rect.left,
       py = e.clientY - rect.top
-    return { px, py, wx: (px - v.x) / v.s, wy: (py - v.y) / v.s }
+    return unproject(px, py, rect.width, rect.height, v, state.compression)
   }
   type Position = ReturnType<typeof local>
   type Hit = { p: Part; i: number }
@@ -99,7 +99,7 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
       return
     }
     let hit: Hit | undefined,
-      best = 28
+      best = Math.min(32, Math.max(17, 25 / state.view.s))
     for (const p of state.parts) {
       const f = frame(p)
       const list =
@@ -107,7 +107,10 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
           ? p.ends.map((h, i) => ({ i, x: h.x, y: h.y }))
           : [{ i: -1, ...lift(f.x, f.y, p.type === 'led' ? 34 : 14, state) }]
       for (const t of list) {
-        const d = Math.hypot(t.x - q.wx, t.y - q.wy)
+        const d = Math.hypot(
+          Math.max(0, Math.abs(t.x - q.wx) - (p.type === 'resistor' ? 16 : 0)),
+          (t.y - q.wy) * state.compression,
+        )
         if (d < best) {
           best = d
           hit = { p, i: t.i }
@@ -125,6 +128,8 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
       label: i < 0 ? p.ends.map((h) => h.label).join(' → ') : p.ends[i].label,
     }
     state.drag = drag
+    state.selected = p
+    state.pulse = state.time
   }
   cv.onpointermove = (e) => {
     if (!fingers.has(e.pointerId)) return
@@ -139,32 +144,49 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
       zoom = next
       return
     }
+    const previous = fingers.get(e.pointerId)!
     fingers.set(e.pointerId, q)
-    if (!drag) return
+    if (!drag) {
+      dx += q.px - previous.px
+      dy += q.py - previous.py
+      return
+    }
     Object.assign(drag, q)
     const { p, i, orig, start } = drag
+    const last = [...p.ends]
     if (i < 0) {
       const [a, b] = orig.map((h) => nearest(h.x + q.wx - start.wx, h.y + q.wy - start.wy, p))
       if (!a || !b || a === b || (a === p.ends[0] && b === p.ends[1])) return
       p.ends = [a, b]
       drag.label = a.label + ' → ' + b.label
     } else {
-      const h = nearest(q.wx, q.wy, p)
+      const h = nearest(q.wx + orig[i].x - start.wx, q.wy + orig[i].y - start.wy, p)
       if (!h || p.ends.includes(h)) return
       p.ends[i] = h
       drag.label = h.label
     }
+    state.snap = { part: p, from: last, at: performance.now() / 1000 }
+    state.pulse = state.time
     refresh()
   }
   cv.onlostpointercapture = (e) => {
     fingers.delete(e.pointerId)
     drag = state.drag = null
   }
+  function change(factor: number) {
+    zoom = Math.min(3, Math.max(1, zoom * factor))
+  }
+  document.getElementById('plus')!.onclick = () => change(1.32)
+  document.getElementById('minus')!.onclick = () => change(1 / 1.32)
+  cv.onwheel = (e) => {
+    e.preventDefault()
+    change(Math.exp(-e.deltaY * 0.001))
+  }
   return (w: number, h: number, k: number) => {
     const s = k * zoom
     const bound = (d: number, size: number) => Math.sign(d) * Math.min(Math.abs(d), (size * (zoom - 1)) / 2)
-    dx = bound(dx, k * W)
-    dy = bound(dy, k * H)
-    state.view = { s, x: (w - W * s) / 2 + dx, y: (h - H * s) / 2 + dy }
+    dx = bound(dx, k * 440)
+    dy = bound(dy, k * 500 * state.compression)
+    state.view = { s, x: w / 2 - 155 * s + dx, y: h / 2 - 237 * s * state.compression + dy }
   }
 }
