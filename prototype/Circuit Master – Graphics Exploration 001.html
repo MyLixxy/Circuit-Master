@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Circuit Master – Graphics Exploration 001</title>
+<meta name="claude:search" content="Interactive art showroom for the Circuit Master electronics game. Sixteen visual styles (photoreal, isometric, pixel art, blueprint, claymation and more) draw the same breadboard, resistor, LED and jumpers. Tap a style to enlarge it, compare two, and switch the LED power.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f4f6;--fg:#14181c;--card:#fff;--mut:#5b6670;--ac:#157a6c;--ln:#d5dbe0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1114;--fg:#eef2f4;--card:#171c21;--mut:#9aa7b1;--ac:#4fd1bd;--ln:#2a323a}}
+:root[data-theme="dark"]{--bg:#0e1114;--fg:#eef2f4;--card:#171c21;--mut:#9aa7b1;--ac:#4fd1bd;--ln:#2a323a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;padding:12px}
+h1{font-size:18px;margin:0 0 2px}p{margin:0;color:var(--mut)}
+.bar{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
+button.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.st{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px;margin-bottom:10px}
+.st canvas{width:100%;aspect-ratio:16/10;display:block;border-radius:8px}
+.st h2{font-size:16px;margin:8px 0 2px}.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--ac);color:var(--bg);margin-left:6px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.g button{padding:4px;text-align:left;font-size:13px}.g canvas{width:100%;aspect-ratio:16/10;display:block;border-radius:6px}
+</style></head><body>
+<h1>Circuit Master · Graphics Exploration 001</h1>
+<p>16 styles, one identical circuit: 9 V → red jumper → 390 Ω resistor → yellow jumper → red LED → black jumper. <b>Tap a style to enlarge it.</b></p>
+<div class="bar"><button id="pw" class="on">💡 LED power: ON</button><button id="cm">⚖ Compare 2</button></div>
+<div id="stages"></div>
+<div class="g" id="g"></div>
+<p style="margin-top:12px;font-size:12px">Prototype mockups only: Canvas 2D, no production code touched. Complexity ratings are estimates; no frame-rate testing has been done.</p>
+<script>
+const TAU=6.283,A=[88,104],B=[148,104],L1=[196,104],L2=[220,104];let c;
+const PX=Object.assign(document.createElement('canvas'),{width:80,height:50});
+const R=(x,y,w,h,f,r=0,s,lw=1)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.stroke()}};
+const O=(x,y,r,f,s,lw=1)=>{c.beginPath();c.arc(x,y,r,0,TAU);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.stroke()}};
+const Ln=(p,k,w=2,cap='round')=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=k;c.lineWidth=w;c.lineCap=cap;c.lineJoin='round';c.stroke()};
+const gr=(x,y,r,a,b)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+const lg=(x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g};
+const arc=(a,b,h)=>Array.from({length:17},(_,i)=>{const u=i/16;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-Math.sin(u*Math.PI)*h]});
+const T=(s,x,y,k,f='7px monospace')=>{c.fillStyle=k;c.font=f;c.fillText(s,x,y)};
+const glow=(x,y,r,k,on,t)=>{if(on)O(x,y,r*(1+.06*Math.sin(t*6)),gr(x,y,r,k+'cc',k+'00'))};
+const H=f=>{for(let x=28;x<=292;x+=12)for(let y=44;y<=164;y+=12)f(x,y)};
+const W=[[[52,56],A,'#d33'],[B,L1,'#e8b92b'],[L2,[268,56],'#222']];
+const WR=(f,h=[14,24,14])=>W.forEach(([a,b,k],i)=>f(arc(a,b,h[i]),k,i));
+const bands=(x,y,h,w=4)=>[[8,'#e8801a'],[15,'#eee'],[22,'#7a4320'],[34,'#c9a43a']].forEach(([d,k])=>R(x+d,y,w,h,k));
+const dome=(x,y,r,on)=>O(x,y,r,gr(x-3,y-4,r*1.3,on?'#ffd2bd':'#f0837a',on?'#ff2a1a':'#8a1a20'));
+const sk=(p,k,w=1.2)=>{const o=[];p.forEach((q,i)=>{if(i){const a=p[i-1];for(let j=0;j<=8;j++)o.push([a[0]+(q[0]-a[0])*j/8,a[1]+(q[1]-a[1])*j/8])}});Ln(o.map(([x,y])=>[x+Math.sin(x*.9+y*.5)*.8,y+Math.cos(y*.8+x*.4)*.8]),k,w)};
+const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+const poly=(p,f,s)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=2;c.stroke()}};
+const gear=(x,y,r,n,f,t)=>{c.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n+t*.3,q=i%2?r*.8:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fillStyle=f;c.fill();O(x,y,r*.3,'#2a1a0e')};
+const star=(x,y,r1,r2,n,rot)=>Array.from({length:n*2},(_,i)=>{const a=i*Math.PI/n+rot,q=i%2?r2:r1;return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
+
+const ST=[
+{n:'Photorealistic',k:'High',m:'Soft shadows, specular glints, vignette. Costly to fake on Canvas; needs cached sprites.',d(on,t){
+R(0,0,320,200,lg(0,0,0,200,'#3b322b','#15110e'));R(14,36,292,142,'#0007',10);R(16,30,288,142,lg(0,30,0,172,'#f1ecdd','#cfc7b0'),8,'#fff8',1.5);
+H((x,y)=>{O(x,y,2.6,'#2a2a2a');O(x,y+.5,1.9,'#000');O(x,y-1.3,.9,'#fff4')});
+WR((p,k)=>{Ln(p.map(q=>[q[0]+2,q[1]+5]),'#0005',5);Ln(p,k,4);Ln(p.map(q=>[q[0]-.5,q[1]-1]),'#fff6',1)});
+R(100,100,40,9,'#0005',4);Ln([A,[94,94],[142,94],B],'#aab',2);R(98,86,44,16,lg(0,86,0,102,'#ecd0a0','#a98a58'),8);bands(98,86,16);R(104,89,32,3,'#fff6',2);
+glow(208,88,46,'#ff3b2a',on,t);Ln([L1,[200,90]],'#aab',2);Ln([L2,[216,90]],'#aab',2);dome(208,86,13,on);O(204,80,3,'#fffc');R(0,0,320,200,gr(160,100,200,'#0000','#0008'))}},
+{n:'Premium 2.5D',k:'Low',m:'Closest to today\'s game: extruded slab, drop shadows, bevels. Cheapest premium look.',d(on,t){
+R(0,0,320,200,lg(0,0,0,200,'#17313a','#0b1a20'));R(16,40,288,142,'#06201f',10);R(16,30,288,142,lg(0,30,0,172,'#1f5a55','#123f3d'),10,'#4fb3a8',1.5);
+H((x,y)=>{O(x,y,2.4,'#07201f');O(x,y+1,2.4,0,'#6fd0c4aa',.6)});
+WR((p,k)=>{Ln(p.map(q=>[q[0],q[1]+8]),'#0006',6);Ln(p,k,5);Ln(p.map(q=>[q[0]-1,q[1]-1.5]),'#fff7',1.4)},[16,26,16]);
+R(100,98,40,16,'#0005',8);Ln([A,[96,92],[140,92],B],'#9aa',3);R(98,82,44,18,'#d3b27e',8);bands(98,82,18);R(102,85,36,3,'#fff6',2);
+O(208,106,14,'#0006');glow(208,86,52,'#ff3b2a',on,t);Ln([L1,[200,90]],'#9aa',3);Ln([L2,[216,90]],'#9aa',3);dome(208,86,14,on);O(203,80,3.5,'#fffd')}},
+{n:'Isometric Miniature World',k:'Medium',m:'Projection math + painter\'s order. Great for levels; parts need 3 sprite angles or live projection.',d(on,t){
+R(0,0,320,200,lg(0,0,0,200,'#bfe6ff','#fff4dc'));
+const P=(x,y,z=0)=>{const u=(x-160)*.8,v=(y-104)*.8;return[160+(u-v)*.7,100+(u+v)*.35-z]};
+poly([P(-40,-40),P(360,-40),P(360,240),P(-40,240)].map(p=>p),'#9fd47a');
+[[-6,190],[330,200]].forEach(([x,y])=>{const p=P(x,y,0);Ln([p,[p[0],p[1]-12]],'#7a4a26',4);O(p[0],p[1]-20,11,'#4f9d3a');O(p[0]-3,p[1]-24,4,'#7dc45a')});
+const q=[[16,30],[304,30],[304,172],[16,172]],Tp=q.map(([x,y])=>P(x,y,12)),Bm=q.map(([x,y])=>P(x,y,0));
+poly([Tp[3],Tp[2],Bm[2],Bm[3]],'#1b6d63');poly([Tp[2],Tp[1],Bm[1],Bm[2]],'#134f49');poly(Tp,'#2f9f8e');
+H((x,y)=>{const p=P(x,y,12);O(p[0],p[1],1.3,'#0a3d37')});
+W.forEach(([a,b,k],i)=>Ln(Array.from({length:17},(_,j)=>{const u=j/16;return P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,12+Math.sin(u*Math.PI)*[12,16,12][i])}),k,2.5));
+const pa=P(88,104,19),pb=P(148,104,19),dx=pb[0]-pa[0],dy=pb[1]-pa[1],dl=Math.hypot(dx,dy),d=[dx/dl,dy/dl];
+Ln([P(88,104,12),pa],'#aab',1.5);Ln([P(148,104,12),pb],'#aab',1.5);Ln([pa,pb],'#c9a86e',10);Ln([[pa[0],pa[1]-3],[pb[0],pb[1]-3]],'#fff5',2);
+[[.2,'#e8801a'],[.34,'#eee'],[.48,'#7a4320'],[.72,'#c9a43a']].forEach(([u,k])=>{const x=pa[0]+dx*u,y=pa[1]+dy*u;Ln([[x-d[0]*1.5,y-d[1]*1.5],[x+d[0]*1.5,y+d[1]*1.5]],k,10,'butt')});
+const l=P(208,104,12);Ln([l,[l[0],l[1]-10]],on?'#e8403a':'#a02a2a',20);glow(l[0],l[1]-16,44,'#ff3b2a',on,t);dome(l[0],l[1]-12,11,on)}},
+{n:'Futuristic Cyber Lab',k:'Medium',m:'Additive glow is the cost; shadowBlur is slow on budget phones, so fake glow with pre-rendered sprites.',d(on,t){
+R(0,0,320,200,'#05060f');c.globalAlpha=.2;for(let x=0;x<320;x+=16)Ln([[x,0],[x,200]],'#0ff',.5);for(let y=0;y<200;y+=16)Ln([[0,y],[320,y]],'#0ff',.5);c.globalAlpha=1;
+R(16,30,288,142,'#0a1224',4,'#19e6ff',1.2);for(let y=34;y<170;y+=4)Ln([[18,y],[302,y]],'#19e6ff10',1);H((x,y)=>R(x-1,y-1,2,2,'#19e6ff99'));
+c.shadowColor='#0ff';c.shadowBlur=8;WR((p,k,i)=>Ln(p,['#ff2d95','#ffe600','#7b5cff'][i],2));
+Ln([A,[96,92],[140,92],B],'#19e6ff',1.5);R(98,84,44,16,'#19e6ff22',8,'#19e6ff',1.5);[106,113,120,132].forEach((x,i)=>Ln([[x+2,85],[x+2,99]],['#ff9a00','#fff','#b4531f','#ffe600'][i],3));
+O(208,90,12,on?'#ff2a4a44':0,'#ff2a4a',2);O(208,90,5,on?'#fff':'#ff2a4a55');if(on)O(208,90,22+3*Math.sin(t*6),0,'#ff2a4a66',1);c.shadowBlur=0;
+T('9V // LOOP OK',22,24,'#19e6ff');T('R1 390Ω',100,76,'#19e6ff');T('D1',200,64,'#ff2a4a')}},
+{n:'Heavy Industrial',k:'Medium',m:'Many small details (bolts, clamps) but all static; bake into one cached layer.',d(on,t){
+R(0,0,320,200,'#e8b400');c.save();c.beginPath();c.rect(0,0,320,200);c.clip();for(let i=-200;i<320;i+=26)Ln([[i,0],[i+200,200]],'#111',11,'butt');c.restore();
+R(10,10,300,180,'#2f3438',4);R(18,30,284,138,lg(0,30,0,168,'#6b747b','#464d53'),4,'#111',2);
+[[26,38],[294,38],[26,160],[294,160]].forEach(([x,y])=>{O(x,y,4.5,'#8d979d','#222');Ln([[x-3,y],[x+3,y]],'#222',1.2)});
+H((x,y)=>O(x,y,2.8,'#1c1f22','#9aa5ab',.8));
+WR((p,k,i)=>{Ln(p.map(q=>[q[0],q[1]+3]),'#0007',8);Ln(p,'#111',8);Ln(p,k,5.5);Ln(p,'#fff3',1)});
+R(92,88,8,16,'#889',1);R(140,88,8,16,'#889',1);R(98,84,44,24,'#d9d2c3',3,'#555',1.5);bands(98,84,24,5);
+R(194,94,28,10,'#555',2);c.beginPath();c.arc(208,94,13,Math.PI,0);c.fillStyle=on?'#ff3a2a':'#8a1a14';c.fill();glow(208,86,50,'#ff3b2a',on,t);
+Ln([[197,94],[200,80],[208,76],[216,80],[219,94]],'#bbb',1.4);Ln([[208,76],[208,94]],'#bbb',1.4)}},
+{n:'Retro Pixel Art',k:'Low',m:'Draws at 80×50 and upscales with no smoothing. Fastest style; tiny sprites, great on budget phones.',d(on,t){
+const o=c,p=PX.getContext('2d');c=p;p.setTransform(.25,0,0,.25,0,0);
+const q=(x,y,w,h,f)=>{p.fillStyle=f;p.fillRect(x>>2<<2,y>>2<<2,Math.max(4,w>>2<<2),Math.max(4,h>>2<<2))};
+q(0,0,320,200,'#1a1c2c');q(16,30,288,142,'#38b764');q(16,30,288,4,'#a7f070');q(16,168,288,4,'#257179');H((x,y)=>q(x,y,4,4,'#257179'));
+WR((pp,k,i)=>pp.forEach(z=>q(z[0],z[1],4,4,['#b13e53','#ffcd75','#333c57'][i])));
+q(100,92,40,12,'#ffcd75');q(100,92,40,4,'#f4f4f4');[106,114,122,134].forEach((x,i)=>q(x,92,4,12,['#ef7d57','#f4f4f4','#733e39','#ffcd75'][i]));
+q(196,96,24,8,'#b13e53');q(200,84,16,12,on?'#ff6b6b':'#b13e53');q(204,84,4,4,'#fff');
+if(on&&Math.sin(t*8)>-.5){q(192,76,4,4,'#ffcd75');q(220,76,4,4,'#ffcd75');q(206,68,4,4,'#fff');q(192,92,4,4,'#ffcd75');q(224,92,4,4,'#ffcd75')}
+c=o;c.imageSmoothingEnabled=false;c.drawImage(PX,0,0,320,200)}},
+{n:'Engineering Blueprint',k:'Low',m:'Thin strokes only, no fills. Very light; labels and dimension lines double as teaching UI.',d(on,t){
+R(0,0,320,200,'#0d3b8e');for(let x=0;x<=320;x+=10)Ln([[x,0],[x,200]],x%50?'#ffffff14':'#ffffff30',.6);for(let y=0;y<=200;y+=10)Ln([[0,y],[320,y]],y%50?'#ffffff14':'#ffffff30',.6);
+const k='#e8f1ff';R(16,30,288,142,0,0,k,1.2);H((x,y)=>O(x,y,1.3,0,'#e8f1ff88',.5));
+WR((p,kk,i)=>{c.setLineDash(i==1?[3,2]:[]);Ln(p,k,1);c.setLineDash([])},[14,24,14]);
+R(98,86,44,14,0,7,k,1.2);bands(98,86,14,1.6);Ln([A,[94,93],[98,93]],k,1);Ln([[142,93],[146,93],B],k,1);
+Ln([[98,114],[142,114]],'#ffe066',.8);Ln([[98,111],[98,117]],'#ffe066',.8);Ln([[142,111],[142,117]],'#ffe066',.8);T('12 mm',108,124,'#ffe066','6px monospace');
+O(208,88,12,0,k,1.2);Ln([[196,96],[220,96]],k,1.2);Ln([L1,[198,96]],k,1);Ln([L2,[218,96]],k,1);Ln([[220,80],[250,64],[280,64]],k,.7);T('D1 LED RED',250,60,k,'6px monospace');T('R1 390Ω ±5%',96,80,k,'6px monospace');
+if(on)for(let i=0;i<8;i++){const a=i*.785+t;Ln([[208+Math.cos(a)*16,88+Math.sin(a)*16],[208+Math.cos(a)*22,88+Math.sin(a)*22]],'#ffe066',1)}
+R(222,176,82,18,0,0,k,.8);T('CM-001  REV A',228,188,k,'6px monospace')}},
+{n:'Transparent Glass Tech',k:'High',m:'Needs layered alpha and blur; many overlapping transparent fills strain budget GPUs.',d(on,t){
+R(0,0,320,200,lg(0,0,320,200,'#2b1055','#0f4c5c'));O(60,50,60,gr(60,50,60,'#ff5ea8aa','#ff5ea800'));O(260,150,70,gr(260,150,70,'#3ae2d4aa','#3ae2d400'));
+R(16,30,288,142,'#ffffff1a',14,'#ffffff66',1.2);Ln([[28,31],[292,31]],'#ffffffaa',1);H((x,y)=>O(x,y,2.2,'#ffffff2a','#fff6',.5));
+WR((p,k,i)=>{Ln(p,'#ffffff2a',8);Ln(p,['#ff6b8a','#ffe08a','#b9a8ff'][i],2);Ln(p.map(q=>[q[0],q[1]-2.5]),'#fff8',1)});
+R(98,84,44,18,'#ffffff22',9,'#fffa',1);Ln([A,[96,93],[104,93]],'#fff9',1.5);Ln([[136,93],[144,93],B],'#fff9',1.5);Ln([[104,93],[108,88],[114,98],[120,88],[126,98],[130,93],[136,93]],'#ffd9a0',1.6);
+O(208,88,14,'#ffffff22','#fffb',1.2);glow(208,88,40,'#ff3b5a',on,t);O(208,88,6,on?gr(208,88,6,'#fff','#ff3050'):'#ff305066');Ln([[200,80],[204,77],[210,76]],'#fffd',1.5)}},
+{n:'Claymation',k:'Medium',m:'Chunky rounded shapes with soft highlights are easy; the cost is the "handmade" lumpy wobble.',d(on,t){
+R(0,0,320,200,'#f7e3d0');R(16,38,288,142,'#c98467',24);R(16,30,288,142,'#e8a98f',24,'#cf8f74',3);R(24,34,272,12,'#ffffff55',6);
+H((x,y)=>{O(x,y,3.4,'#c98467');O(x,y+.9,2.6,'#d9967b')});
+WR((p,k,i)=>{const cl=['#e0494b','#f2c230','#4a5acb'][i];Ln(p.map(q=>[q[0],q[1]+5]),'#0002',10);Ln(p,cl,9);p.forEach((q,j)=>j%3==1&&O(q[0],q[1]-1,4.6,cl));Ln(p.map(q=>[q[0]-1.5,q[1]-3]),'#fff5',2)});
+R(94,82,52,26,'#e9cf9b',13);[[106,'#e8801a'],[116,'#f4f4f4'],[126,'#7a4320']].forEach(([x,k])=>R(x,82,7,26,k,3));R(100,85,40,5,'#fff7',3);
+R(194,94,30,12,'#c93d3d',6);O(208,88,15,on?'#ff6b5a':'#d94b4b');O(203,82,4,'#fff6');glow(208,88,48,'#ff6b5a',on,t)}},
+{n:'Engineer\'s Notebook',k:'Low',m:'Jittered line helper only. Light on GPU; hand-written labels give a teaching feel.',d(on,t){
+R(0,0,320,200,'#f6f0dc');for(let y=10;y<200;y+=12)Ln([[0,y],[320,y]],'#9ec5e8',.6);Ln([[24,0],[24,200]],'#e66',.8);
+sk(rect(16,30,288,142),'#333',1.4);H((x,y)=>O(x,y,.9,'#555'));
+WR((p,k,i)=>sk(p,['#c33','#b8860b','#222'][i],1.8),[14,24,14]);
+sk(rect(98,86,44,14),'#333');sk([A,[94,93],[98,93]],'#333');sk([[142,93],[146,93],B],'#333');[106,113,120,132].forEach((x,i)=>{for(let y=87;y<100;y+=3)Ln([[x,y],[x+4,y+2]],['#e8801a','#999','#7a4320','#c9a43a'][i],1)});
+const ci=Array.from({length:17},(_,i)=>[208+Math.cos(i*.39)*13,88+Math.sin(i*.39)*13]);sk(ci,'#333',1.3);
+if(on){for(let i=0;i<9;i++)Ln([[198,80+i*2.4],[218,84+i*2.4-3]],'#e33',1);for(let i=0;i<8;i++){const a=i*.785;Ln([[208+Math.cos(a)*18,88+Math.sin(a)*18],[208+Math.cos(a)*25,88+Math.sin(a)*25]],'#e33',1.2)}}
+T('R = 390Ω',100,76,'#333','italic 9px cursive');T('LED',196,60,'#333','italic 9px cursive');T('+9V →',40,50,'#c33','italic 9px cursive');T('I = 17.5 mA ✓',100,128,'#333','italic 9px cursive')}},
+{n:'Steampunk',k:'High',m:'Brass, gears and glass add many layered shapes; rotating gears add constant redraw cost.',d(on,t){
+R(0,0,320,200,lg(0,0,0,200,'#3b2616','#1d120a'));gear(292,22,18,10,'#8a5a22',t);gear(30,186,13,8,'#7a4d1c',-t*1.4);
+R(16,30,288,142,lg(0,30,320,172,'#6b4423','#4a2c15'),6,'#b8862f',3);[[24,38],[296,38],[24,164],[296,164]].forEach(([x,y])=>O(x,y,2.6,'#d9a84a'));
+H((x,y)=>{O(x,y,3,'#b8862f');O(x,y,1.6,'#1a0f08')});
+WR((p,k,i)=>{Ln(p,'#5a2a12',5.5);Ln(p,'#c97a3d',3.5);c.setLineDash([2,2]);Ln(p,'#f0b070',1.2);c.setLineDash([])});
+R(96,84,48,20,'#9fd6c855',10,'#d9a84a',1.5);Ln([[102,94],[106,88],[110,100],[114,88],[118,100],[122,88],[126,100],[130,88],[134,100],[138,94]],'#c97a3d',1.8);R(92,86,8,16,'#b8862f',2);R(140,86,8,16,'#b8862f',2);bands(96,84,20,2);
+glow(208,86,48,'#ff7a2a',on,t);O(208,86,14,on?'#ffb07a88':'#cfe8e033','#d9a84a',1.4);Ln([[203,100],[203,90],[208,84],[213,90],[213,100]],on?'#ffcf7a':'#7a5a30',1.5);R(199,98,18,9,'#b8862f',2);Ln([L1,[203,106]],'#b8862f',2);Ln([L2,[213,106]],'#b8862f',2)}},
+{n:'Luxury Minimalism',k:'Low',m:'Flat fills, hairlines, lots of empty space. Cheap to draw; the polish is in proportion and restraint.',d(on,t){
+R(0,0,320,200,'#f3f0ea');R(24,34,272,134,'#16161a',3);R(30,40,260,122,0,2,'#c9a45c',.6);H((x,y)=>O(x,y,.8,'#c9a45c'));
+WR((p,k,i)=>Ln(p,i?'#e8e2d4':'#c9a45c',1.4));R(98,92,44,8,'#2a2a30',4,'#c9a45c',.6);[108,116,124,134].forEach(x=>Ln([[x,92],[x,100]],'#c9a45c',.8));Ln([A,[94,96],[98,96]],'#c9a45c',1);Ln([[142,96],[146,96],B],'#c9a45c',1);
+if(on)O(208,92,34,gr(208,92,34,'#ff5a5acc','#ff5a5a00'));O(208,92,8,gr(205,89,10,'#fff',on?'#ffb3b3':'#d8cfc0'));Ln([L1,[203,98]],'#c9a45c',1);Ln([L2,[213,98]],'#c9a45c',1);
+T('No. 390',32,158,'#c9a45c','italic 8px serif');T('CIRCUIT MASTER',200,158,'#c9a45c','7px serif')}},
+{n:'Anime Cel-Shaded',k:'Medium',m:'Flat colors + hard outlines are cheap; sparkle/star effects add many small polygons.',d(on,t){
+R(0,0,320,200,'#ffe9f3');for(let i=0;i<24;i+=2){const a=i*TAU/24+t*.1,b=a+TAU/24;poly([[208,92],[208+Math.cos(a)*400,92+Math.sin(a)*400],[208+Math.cos(b)*400,92+Math.sin(b)*400]],'#ffd0e6')}
+R(16,30,288,142,'#2ec4b6',8,'#0b0b14',3);R(19,148,282,21,'#1f9e92',6);Ln([[30,40],[120,40]],'#fff9',3);H((x,y)=>O(x,y,2.5,'#0b0b14'));
+WR((p,k)=>{Ln(p,'#0b0b14',7);Ln(p,k,4);Ln(p.map(q=>[q[0]-1,q[1]-1.5]),'#fff',1)});
+R(98,84,44,18,'#f4d28a',9,'#0b0b14',2.5);R(101,95,38,5,'#d9a85a',3);[[106,'#ee7d18'],[114,'#fff'],[122,'#7a4320']].forEach(([x,k])=>R(x,84,5,18,k,0,'#0b0b14',1.5));
+if(on)poly(star(208,88,30,13,8,t*.8),'#fff3a0','#0b0b14');O(208,88,13,on?'#ff4b5c':'#b3283a','#0b0b14',2.5);O(203,83,4,'#fff');if(on)T('✦',226,66,'#fff','14px sans-serif')}},
+{n:'Retro Futurism (Atomic Age)',k:'Medium',m:'Chrome gradients, fins and starbursts. Moderate cost; a few cached gradient sprites suffice.',d(on,t){
+R(0,0,320,200,'#f2e6c8');for(let i=0;i<14;i++){const a=i*TAU/14;Ln([[40,36],[40+Math.cos(a)*50,36+Math.sin(a)*50]],'#e0a53a',1.5)}O(40,36,5,'#d9572b');
+R(16,30,288,142,'#2aa6a0',44,lg(0,30,320,172,'#fff','#7d8a94','#fff'),4);H((x,y)=>O(x,y,2.2,'#0e5f5b'));
+WR((p,k,i)=>{Ln(p,['#d9572b','#f2b134','#1b3f5c'][i],5);Ln(p.map(q=>[q[0],q[1]-1.5]),'#fff6',1)});
+poly([[92,93],[84,82],[98,88]],'#d9572b');poly([[92,93],[84,104],[98,98]],'#d9572b');R(98,84,44,18,lg(0,84,0,102,'#fff','#9aa3ad','#f5f5f5'),9,'#556',1);[[108,'#d9572b'],[116,'#f2b134'],[124,'#1b3f5c']].forEach(([x,k])=>R(x,84,5,18,k));
+glow(208,88,44,'#ff5a3a',on,t);O(208,88,13,gr(204,84,16,on?'#ffe0c0':'#f4a090',on?'#ff3a24':'#a02a20'),'#556',1.5);R(196,98,24,6,'#9aa3ad',3);
+if(on)[0,.785,1.57,2.36].forEach(a=>Ln([[208-Math.cos(a)*28,88-Math.sin(a)*28],[208+Math.cos(a)*28,88+Math.sin(a)*28]],'#fff8',1.2))}},
+{n:'Modular Construction Toy',k:'Low',m:'Repeating studs and bricks are simple shapes; easy to batch. Very kid-friendly.',d(on,t){
+R(0,0,320,200,'#dbe9f5');R(16,36,288,142,'#1b7a37',4);R(16,30,288,142,'#2d9e4f',4);H((x,y)=>{O(x,y,3.6,'#35b25a','#1b7a37',.8);O(x-1,y-1,1.3,'#9be3b0')});
+WR((p,k)=>{c.setLineDash([6,1.5]);Ln(p,'#0003',7,'butt');Ln(p.map(q=>[q[0],q[1]-1]),k,6,'butt');c.setLineDash([])});
+R(96,86,48,20,'#b8860b',2);R(96,82,48,20,'#f4c430',2);[0,1,2,3].forEach(i=>{O(105+i*10,80,3,'#f4c430','#b8860b',.8)});[[106,'#e8801a'],[114,'#fff'],[122,'#7a4320']].forEach(([x,k])=>R(x,86,6,12,k));
+R(196,92,24,12,'#a01c1c',2);R(196,90,24,12,'#d42c2c',2);O(208,84,10,on?'#ff6f61':'#b02020','#7a1010',1);O(208,76,4.5,on?'#ff9a8f':'#c43030');glow(208,84,48,'#ff6f61',on,t)}},
+{n:'Organic Technology',k:'High',m:'Curves, vines and drifting spores. Many bezier paths; precompute shapes and animate only a few.',d(on,t){
+R(0,0,320,200,lg(0,0,0,200,'#0f2a1a','#08140d'));R(16,30,288,142,lg(0,30,320,172,'#2f6b3a','#1b4025'),70,'#6fbf73',1.5);
+Ln([[26,100],[294,100]],'#3f7d4a',2);for(let i=0;i<6;i++){Ln([[50+i*44,100],[66+i*44,44]],'#3f7d4a',1);Ln([[50+i*44,100],[66+i*44,156]],'#3f7d4a',1)}
+H((x,y)=>{O(x,y,2.4,'#0b2315');O(x-.6,y-.6,.8,'#bfffd0aa')});
+WR((p,k,i)=>{const v=['#c0453a','#d6a93a','#2f5b3a'][i];Ln(p,'#1f4a1c',4.5);Ln(p,v,2.5);p.forEach((q,j)=>{if(j%4==2){c.beginPath();c.ellipse(q[0],q[1]-4,2,4.5,.6,0,TAU);c.fillStyle='#5fbf4a';c.fill()}})});
+R(94,82,52,22,gr(120,86,34,'#d8bf7e','#8f7640'),11,'#5a4a22',1);[106,116,126].forEach((x,i)=>{c.beginPath();c.ellipse(x+3,93,3,11,0,0,TAU);c.fillStyle=['#e8801a','#eee','#7a4320'][i];c.fill()});
+glow(208,86,46,'#ff4a6a',on,t);Ln([[208,60],[208,72]],'#5fbf4a',2);O(208,86,14,gr(204,82,16,on?'#ffb0b8':'#c06070',on?'#ff2a4a':'#6a1a2a'),'#5fbf4a',1.2);Ln([L1,[200,98]],'#3b7a2a',2);Ln([L2,[216,98]],'#3b7a2a',2);
+for(let i=0;i<8;i++)O(40+i*36+Math.sin(t+i)*6,((t*8+i*25)%150)+20,1.2,'#9bffb0aa')}}
+];
+
+let ia=0,ib=1,cmp=0,slot=0,pw=1;
+const $=s=>document.querySelector(s),sg=$('#stages'),gd=$('#g');
+const cx=(cv,i,sc,t)=>{c=cv.getContext('2d');c.setTransform(sc,0,0,sc,0,0);c.textBaseline='alphabetic';ST[i].d(pw,t)};
+ST.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<canvas width="320" height="200"></canvas>${i+1}. ${s.n}`;b.onclick=()=>{if(cmp){slot?ib=i:ia=i;slot^=1}else ia=i;info();window.scrollTo({top:0,behavior:'smooth'})};gd.appendChild(b);c=b.firstChild.getContext('2d');c.setTransform(1,0,0,1,0,0);s.d(1,0)});
+function info(){sg.innerHTML='';(cmp?[ia,ib]:[ia]).forEach((i,k)=>{const f=document.createElement('div');f.className='st';f.innerHTML=`<canvas width="640" height="400" data-i="${i}"></canvas><h2>${i+1}. ${ST[i].n}<span class="chip">${ST[i].k}</span></h2><p>${ST[i].m}</p>`;sg.appendChild(f)})}
+$('#pw').onclick=e=>{pw^=1;e.target.className=pw?'on':'';e.target.textContent='💡 LED power: '+(pw?'ON':'OFF')};
+$('#cm').onclick=e=>{cmp^=1;slot=1;e.target.className=cmp?'on':'';e.target.textContent=cmp?'⚖ Compare: tap 2 styles':'⚖ Compare 2';info()};
+function fr(ms){sg.querySelectorAll('canvas').forEach(cv=>cx(cv,+cv.dataset.i,2,ms/1000));requestAnimationFrame(fr)}
+info();requestAnimationFrame(fr);
+</script></body></html>
