@@ -1,5 +1,8 @@
-import { C, Scene, Part, W, H, lift, dot, lerp } from './primitives'
-import { drawBreadboard, drawCopperStrips, drawTraces } from './surface'
+import { effects } from './effects'
+import { indicator } from './chassis'
+import { distance } from '../input/projection'
+import { C, Scene, Part, lift, dot, lerp } from './primitives'
+import { surface, measurements, drawTraces } from './surface'
 import { frame, drawResistor, drawLED, drawWire, wirePoints } from './components'
 import { drawLoupe, controls } from '../input/touchController'
 export const pixelSize = (size: number, dpr: number) => Math.round(size * dpr)
@@ -17,7 +20,7 @@ function route(s: Scene) {
       }
     for (const p of s.parts)
       for (const i of [0, 1]) {
-        if (p.ends[i].node != node || (p.type == 'led' && i)) continue
+        if (p.ends[i].node != node || (p.type == 'led' && (i || !s.brightness))) continue
         const n = p.ends[1 - i].node
         if (!seen.has(n)) {
           seen.add(n)
@@ -28,7 +31,7 @@ function route(s: Scene) {
   return null
 }
 function drawCurrent(c: C, s: Scene) {
-  if (!s.flowing) return
+  if (!s.flowing || s.snap) return
   const path = route(s)
   if (!path) return
   let pts = [{ x: 12, y: 26 }]
@@ -42,29 +45,37 @@ function drawCurrent(c: C, s: Scene) {
   pts.push({ x: 12, y: 48 })
   c.save()
   c.shadowColor = '#ffd34d'
-  c.shadowBlur = 6
-  let d = (s.time * 40) % 18
+  c.shadowBlur = 3
+  let d = (s.time * (32 + s.brightness * 35)) % 35
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1],
       b = pts[i],
       L = Math.hypot(b.x - a.x, b.y - a.y)
-    for (; d < L; d += 18) dot(c, lerp(a.x, b.x, d / L), lerp(a.y, b.y, d / L), 2.3, '#ffe27a')
+    for (; d < L; d += 35) dot(c, lerp(a.x, b.x, d / L), lerp(a.y, b.y, d / L), 1.7, '#ffe27a')
     d -= L
   }
   c.restore()
 }
-function drawSmoke(c: C, s: Scene) {
-  for (const q of s.smoke) dot(c, q.x, q.y, 4 + q.age * 7, `rgba(190,200,200,${0.3 * (1 - q.age / 2)})`)
+// Only the drawing eases between holes. The circuit always uses snapped terminals.
+function animated(s: Scene, p: Part): Part {
+  const a = s.snap
+  if (!a || p !== a.part) return p
+  const t = 1 - Math.pow(Math.min(1, Math.max(0, (s.time - a.at) / 0.09)), 3)
+  const move = (i: number) => {
+    const h = p.ends[i],
+      old = a.from[i]
+    return { ...h, x: lerp(h.x, old.x, t), y: lerp(h.y, old.y, t) }
+  }
+  return { ...p, ends: [move(0), move(1)] }
 }
 export function drawScene(c: C, s: Scene) {
-  drawBreadboard(c, s)
-  drawCopperStrips(c, s)
+  surface(c, s)
+  indicator(c, s.powered)
   drawTraces(c, s)
+  measurements(c, s)
   for (const type of ['resistor', 'wire', 'led'])
     for (const p of s.parts)
-      if (p.type == type) ({ resistor: drawResistor, wire: drawWire, led: drawLED })[type](c, s, p)
-  drawCurrent(c, s)
-  drawSmoke(c, s)
+      if (p.type == type) ({ resistor: drawResistor, wire: drawWire, led: drawLED })[type](c, s, animated(s, p))
 }
 
 export function start(
@@ -75,7 +86,15 @@ export function start(
 ) {
   const ctx = cv.getContext('2d')!
   const fit = controls(cv, state, refresh)
-  let last = 0
+  const base = document.querySelector<HTMLCanvasElement>('#base')!
+  const bg = base.getContext('2d')!
+  let last = 0,
+    old = '',
+    active = false
+  function transform(c: C, d: number) {
+    const { s, x, y } = state.view
+    c.setTransform(d * s, 0, 0, d * s * state.compression, x * d, y * d)
+  }
   function tick(ms: number) {
     const dt = Math.min(0.05, (ms - last) / 1000)
     last = ms
@@ -84,10 +103,18 @@ export function start(
       w = cv.clientWidth,
       h = cv.clientHeight
     if (cv.width != pixelSize(w, dpr) || cv.height != pixelSize(h, dpr)) {
-      cv.width = pixelSize(w, dpr)
-      cv.height = pixelSize(h, dpr)
+      base.width = cv.width = pixelSize(w, dpr)
+      cv.parentElement!.style.setProperty('--distance', h * distance + 'px')
+      base.height = cv.height = pixelSize(h, dpr)
     }
-    const k = Math.min((w - 12) / W, (h - 16) / H)
+    const k = Math.min(w / 466, h / 244)
+    if (k <= 0) {
+      requestAnimationFrame(tick)
+      return
+    }
+    state.compression = Math.min(0.94, h / (536 * k))
+    const diff = state.target - state.viewMorph
+    state.viewMorph += Math.abs(diff) < 0.003 ? diff : diff * (1 - Math.exp(-dt * 14))
     fit(w, h, k)
     const until = update(state.time)
     const led = state.parts.find((p) => p.type == 'led')!
@@ -98,18 +125,52 @@ export function start(
     }
     for (const q of state.smoke) {
       q.age += dt
-      q.y -= 26 * dt
+      q.y -= (30 * dt) / state.compression
       q.x += Math.sin(q.age * 4) * 8 * dt
     }
     state.smoke = state.smoke.filter((q) => q.age < 2)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, w, h)
-    ctx.save()
-    ctx.translate(state.view.x, state.view.y)
-    ctx.scale(state.view.s, state.view.s)
-    drawScene(ctx, state)
-    ctx.restore()
-    drawLoupe(ctx, state, w, drawScene)
+
+    const key = [
+      cv.width,
+      cv.height,
+      dpr,
+      state.revision,
+      state.viewMorph,
+      state.flash,
+      state.overload,
+      state.view.x,
+      state.view.y,
+      state.view.s,
+    ].join(',')
+    if (old !== key || state.snap) {
+      if (state.snap && state.time - state.snap.at >= 0.09) state.snap = undefined
+      old = key
+      bg.resetTransform()
+      bg.clearRect(0, 0, base.width, base.height)
+      transform(bg, dpr)
+      drawScene(bg, state)
+    }
+    const animate = !!(
+      state.flowing ||
+      state.smoke.length ||
+      state.drag ||
+      state.overload ||
+      state.flash ||
+      state.time - state.victory < 1.8 ||
+      state.time - state.pulse < 0.5
+    )
+    if (active || animate) {
+      ctx.resetTransform()
+      ctx.clearRect(0, 0, cv.width, cv.height)
+      if (animate) {
+        transform(ctx, dpr)
+        drawCurrent(ctx, state)
+        effects(ctx, state)
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        drawLoupe(ctx, state, w, base)
+      }
+    }
+    active = animate
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)

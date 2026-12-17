@@ -1,0 +1,183 @@
+@media (orientation: portrait) {
+  body {
+    font-size: clamp(12px, 1.72dvh, 18px);
+  }
+  #world {
+    background-size:
+      100% 100%,
+      auto 70%;
+    background-position:
+      center,
+      20% -5vh;
+    background-repeat: no-repeat;
+  }
+  header {
+    font-size: clamp(24px, 7vw, 48px);
+    top: max(2%, env(safe-area-inset-top));
+    left: 4%;
+  }
+  main {
+    inset: 15% 0 34%;
+    padding-bottom: 5px;
+  }
+  nav.case {
+    font-size: min(0.97em, 3.25vw);
+    padding: 5px 9px 8px;
+    gap: 6px;
+    border-radius: 16px;
+    border-width: 2px;
+  }
+  nav:after,
+  nav:before,
+  aside:after,
+  aside:before {
+    display: none;
+  }
+  nav svg {
+    width: 1.1em;
+  }
+  #choices button,
+  #flip {
+    font-size: min(1em, 3.6vw);
+  }
+  #views button {
+    height: 40px;
+    padding: 0 0.55em;
+  }
+  nav > #minus,
+  nav > #plus {
+    width: 36px;
+    height: 36px;
+  }
+  aside.case {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.25fr 0.85fr 1fr 1fr;
+    gap: 0.52em 0.8em;
+    align-items: center;
+    inset: auto 0 0;
+    transform: none;
+    padding: 1em 1em max(1.1em, env(safe-area-inset-bottom));
+    height: 34%;
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+  }
+  #mission {
+    position: absolute;
+    right: 1vw;
+    bottom: calc(92dvh - 12px);
+    background: #142b40ef;
+    border: 2px solid #efb150;
+    padding: 0.5em 0.8em;
+    border-radius: 13px;
+    box-shadow: 0 3px 5px #0008;
+  }
+  #badge,
+  #select small {
+    display: none;
+  }
+  h1 {
+    font-size: 1.32em;
+  }
+  #checks {
+    border: 0;
+    padding: 0;
+    font-size: min(0.9em, 3.03vw);
+  }
+  #checks div {
+    line-height: 1.6;
+    gap: 4px;
+  }
+  #meter {
+    font-size: min(0.82em, 3.05vw);
+    align-items: center;
+    padding: 0;
+    height: 100%;
+  }
+  #status {
+    grid-column: span 2;
+    min-height: 0;
+    height: 100%;
+  }
+  #select {
+    display: flex;
+    gap: 0.6em;
+    grid-column: span 2;
+    height: 100%;
+  }
+  #choices {
+    flex: 3;
+    margin: 0;
+  }
+  #choices button,
+  #flip,
+  #action button,
+  #action #power {
+    height: 100%;
+  }
+  #choices button {
+    gap: 2px;
+  }
+  #flip {
+    flex: 1.12;
+  }
+  #action {
+    grid-column: span 2;
+    height: 100%;
+  }
+  #status.win {
+    min-height: 0;
+  }
+}
+@media (max-width: 365px) {
+  nav svg,
+  #flip svg {
+    display: none;
+  }
+  #checks {
+    font-size: 0.8em;
+  }
+}
+button,
+#checks b {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  nav svg {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  nav.case {
+    gap: 3px;
+  }
+  #views button {
+    padding: 0 0.45em;
+  }
+  #select,
+  #choices {
+    gap: 4px;
+  }
+  #checks {
+    font-size: 2.92vw;
+  }
+}
+@media (orientation: portrait) and (max-height: 680px) {
+  main {
+    bottom: 37%;
+  }
+  aside.case {
+    height: 37%;
+    gap: 0.35em 0.55em;
+    padding: 0.7em 0.8em 1em;
+  }
+  #checks div {
+    line-height: 1.45;
+  }
+  #status {
+    font-size: 11px;
+  }
+  #choices i {
+    display: none;
+  }
+}

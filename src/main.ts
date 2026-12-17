@@ -20,6 +20,13 @@ function parts(): Part[] {
 }
 const defaultR = initial.find((p) => p.kind === 'resistor')!.ohms
 const scene: Scene = {
+  voltages: [],
+  target: 0,
+  compression: 1,
+  revision: 0,
+  powered: false,
+  victory: -10,
+  pulse: -10,
   parts: parts(),
   viewMorph: 0,
   time: 0,
@@ -46,6 +53,9 @@ function refresh() {
   })
   const r = solve({ parts: components, powered }, thermal.burnt)
   thermal = updateThermal(thermal, r, performance.now() / 1000)
+  scene.voltages = [r.nodeVoltages['T+1'], Math.abs(r.partCurrents.R1 * scene.ohms), r.ledVoltage]
+  scene.powered = powered
+  scene.revision++
   watts = r.resistorPower
   scene.burnt = thermal.burnt
   scene.scorched = thermal.scorched
@@ -57,18 +67,18 @@ function refresh() {
   const trip = thermal.trip
   const message = trip
     ? 'Burnout · ' +
-      (thermal.burnt ? 'LED blown' : 'R1 scorched') +
+      (thermal.burnt ? 'LED' : 'R1') +
       ' at ' +
       (trip.ledCurrent * 1000).toFixed(1) +
       ' mA / ' +
       trip.resistorPower.toFixed(3) +
-      ' W. Reset Circuit.'
+      ' W. Reset to retry.'
     : !powered
-      ? 'Choose R1 and power on. Drag parts or wire ends.'
+      ? 'Drag parts or wire ends. Choose a resistor and power on.'
       : r.short
         ? 'Short circuit · Separate the power rails.'
         : checks.victory
-          ? 'Victory! Level 1 complete.'
+          ? '★  Level complete!  ★'
           : r.ledVoltage < -0.01
             ? 'Reversed · Flip the LED.'
             : r.state === 'OPEN'
@@ -76,15 +86,16 @@ function refresh() {
               : r.ledCurrent < 0.015
                 ? 'Dim · Try a lower resistance.'
                 : 'Too bright · Increase resistance.'
-  status.className = checks.victory ? 'win' : trip || r.short ? 'bad' : ''
-  status.textContent =
-    message +
-    '\n' +
-    (r.state === 'FORWARD' ? r.ledCurrent * 1000 : 0).toFixed(2) +
-    ' mA LED   ·   ' +
-    watts.toFixed(3) +
-    ' W R1'
-  el('power').textContent = powered ? 'Power ON' : 'Power OFF'
+
+  if (checks.victory && !status.classList.contains('win')) scene.victory = performance.now() / 1000
+  if (!checks.victory) scene.victory = -10
+  status.className = checks.victory ? 'win' : trip || r.short ? 'bad' : powered ? 'warn' : ''
+  status.textContent = message
+  el('ma').textContent = (r.state === 'FORWARD' ? r.ledCurrent * 1000 : 0).toFixed(2)
+  el('powerW').textContent = watts.toFixed(3)
+  el('meter').style.setProperty('--current', Math.max(0, Math.min(100, (r.ledCurrent / 0.03) * 100)) + '%')
+  el('meter').style.setProperty('--watts', Math.min(100, (watts / 0.25) * 100) + '%')
+  el('power').querySelector('span')!.textContent = powered ? 'Power OFF' : 'Power ON'
   el('power').setAttribute('aria-pressed', String(powered))
   for (const btn of el('choices').children)
     btn.setAttribute('aria-pressed', String(Number(btn.id) === scene.ohms))
@@ -93,7 +104,18 @@ for (const r of level.resistances) {
   const btn = document.createElement('button')
   btn.id = String(r)
   btn.textContent = r + ' Ω'
+  const body = document.createElement('i')
+  const colors =
+    r === 100
+      ? ['#793312', '#121319', '#793312']
+      : r === 390
+        ? ['#ff6415', '#fff', '#793312']
+        : ['#af1812', '#af1812', '#af1812']
+  colors.forEach((v, i) => body.style.setProperty('--' + 'abc'[i], v))
+  btn.prepend(body)
   btn.onclick = () => {
+    scene.selected = scene.parts.find((p) => p.type === 'resistor')
+    scene.pulse = scene.time
     scene.ohms = r
     refresh()
   }
@@ -104,22 +126,50 @@ el('power').onclick = () => {
   refresh()
 }
 el('flip').onclick = () => {
-  scene.parts.find((p) => p.type === 'led')!.ends.reverse()
+  scene.selected = scene.parts.find((p) => p.type === 'led')!
+  scene.selected.ends.reverse()
+  scene.pulse = scene.time
   refresh()
 }
 el('reset').onclick = () => {
   powered = false
   thermal = cold
   scene.parts = parts()
+  scene.selected = undefined
+  scene.snap = undefined
   scene.smoke = []
   scene.ohms = defaultR
   refresh()
 }
-el('morph').oninput = () => {
-  scene.viewMorph = (el('morph') as HTMLInputElement).valueAsNumber / 100
+
+const morph = el('morph') as HTMLInputElement
+function view(n: number) {
+  scene.target = n / 100
+  morph.value = String(n)
+  document.body.classList.toggle('blue', n > 35)
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.mode) === Math.round(n / 50) * 50))
+  }
 }
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]'))
+  b.onclick = () => view(Number(b.dataset.mode))
+morph.oninput = () => view(morph.valueAsNumber)
+view(0)
+for (let i = 0; i < 24; i++) {
+  const mote = document.createElement('i')
+  mote.style.cssText =
+    'left:' +
+    Math.random() * 95 +
+    '%;top:' +
+    Math.random() * 95 +
+    '%;animation-delay:-' +
+    Math.random() * 7 +
+    's'
+  el('dust').append(mote)
+}
+document.fonts.ready.then(() => scene.revision++)
 refresh()
-start(document.querySelector('canvas')!, scene, refresh, (now) => {
+start(el('game') as HTMLCanvasElement, scene, refresh, (now) => {
   scene.overload = watts > 0.25 || now < thermal.heatUntil
   scene.flash = now < thermal.flashUntil
   return thermal.smokeUntil

@@ -65,3 +65,11 @@ test('resistor across supply scorches independently of LED', () => {
   expect(r.resistorPower).toBeCloseTo(0.81)
   expect(updateThermal(cold, r, 0)).toMatchObject({ scorched: true, burnt: false })
 })
+
+test('a later LED failure displays its own trip rather than an earlier resistor overload', () => {
+  const hot = updateThermal(cold, solve(circuit(100, { R1: ['B3', 'B9'] })), 1)
+  const blown = updateThermal(hot, solve(circuit(100)), 2)
+  expect(blown.trip?.ledCurrent).toBeCloseTo(7 / 110, 8)
+  expect(blown.trip?.resistorPower).toBeCloseTo(0.40495868, 8)
+  expect(updateThermal(blown, solve(level.initialBoard, true), 3).trip).toEqual(blown.trip)
+})

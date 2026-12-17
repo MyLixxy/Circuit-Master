@@ -8,6 +8,15 @@ export type Part = {
 }
 export type Cursor = { px: number; py: number; wx: number; wy: number; label: string }
 export interface Scene {
+  snap?: { part: Part; from: BreadboardHole[]; at: number }
+  voltages: number[]
+  target: number
+  compression: number
+  powered: boolean
+  victory: number
+  pulse: number
+  selected?: Part
+  revision: number
   parts: Part[]
   viewMorph: number
   time: number
@@ -31,10 +40,10 @@ export const clamp = (v: number) => Math.max(0, Math.min(1, v))
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 export const schem = (s: Scene) => clamp(s.viewMorph * 2 - 1)
 export const lift = (x: number, y: number, h: number, s: Scene) => {
-  const k = h * (1 - s.viewMorph)
-  return { x: x + (x - CX) * k * 0.004, y: y + (y - CY) * k * 0.002 - k * 0.4 }
+  const k = h * (1 - schem(s))
+  return { x: x + (x - CX) * k * 0.0008, y: y + (-k * 0.42) / s.compression }
 }
-export function line(c: C, pts: Point[], color: string, w: number) {
+export function line(c: C, pts: Point[], color: string | CanvasGradient, w: number) {
   c.beginPath()
   pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)))
   c.strokeStyle = color
@@ -48,7 +57,15 @@ export function dot(c: C, x: number, y: number, r: number, fill: string | Canvas
   c.fillStyle = fill
   c.fill()
 }
-export function box(c: C, x: number, y: number, w: number, h: number, r: number, fill: string) {
+export function box(
+  c: C,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string | CanvasGradient,
+) {
   c.beginPath()
   c.roundRect(x, y, w, h, r)
   c.fillStyle = fill
@@ -56,19 +73,47 @@ export function box(c: C, x: number, y: number, w: number, h: number, r: number,
 }
 export function text(c: C, t: string | number, x: number, y: number, color: string, size = 10) {
   c.fillStyle = color
-  c.font = `600 ${size}px system-ui`
+  const m = c.getTransform()
+  const stretch = Math.min(1.82, Math.abs(m.a / m.d) || 1)
+  c.save()
+  c.translate(x, y)
+  c.scale(1, stretch)
+  c.font = `${size}px Nunito,sans-serif`
   c.textAlign = 'center'
   c.textBaseline = 'middle'
-  c.fillText(String(t), x, y)
-}
-export function shadow(c: C, s: Scene, h: number, draw: () => void) {
-  const k = 1 - s.viewMorph
-  if (k <= 0) return
-  c.save()
-  c.globalAlpha = 0.38 * Math.min(1, k * 2)
-  c.shadowColor = '#000'
-  c.shadowBlur = 9 * k
-  c.translate(h * k * 0.35, h * k * 0.5)
-  draw()
+  c.fillText(String(t), 0, 0)
   c.restore()
+}
+export function gradient(c: C, x: number, y: number, w: number, h: number, ...colors: string[]) {
+  const g = c.createLinearGradient(x, y, x + w, y + h)
+  colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v))
+  return g
+}
+export function glow(c: C, x: number, y: number, r: number, color: string) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r)
+  g.addColorStop(0, color)
+  g.addColorStop(1, color.slice(0, 7) + '00')
+  dot(c, x, y, r, g)
+}
+export function oval(c: C, x: number, y: number, w: number, h: number, fill: string | CanvasGradient) {
+  c.beginPath()
+  c.ellipse(x, y, w, h, 0, 0, TAU)
+  c.fillStyle = fill
+  c.fill()
+}
+export function gold(c: C, x: number, width: number) {
+  return gradient(c, x, 0, width, 0, '#853817', '#ffbd4c', '#fff7bd', '#eb8b22', '#8a3818', '#ffcf61')
+}
+export function bolt(c: C, x: number, y: number, size: number) {
+  dot(c, x, y, size + 1, '#140f23')
+  dot(c, x, y, size, gradient(c, x - size, y - size, 2 * size, 2 * size, '#fff', '#fdb751', '#69321e'))
+  line(
+    c,
+    [
+      { x: x - size * 0.5, y: y + size * 0.5 },
+      { x: x + size * 0.5, y: y - size * 0.5 },
+    ],
+    '#663112',
+    size * 0.4,
+  )
 }

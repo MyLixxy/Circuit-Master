@@ -15,7 +15,7 @@ export function updateThermal(t: ThermalState, r: SimResult, now: number): Therm
     flashUntil: flash ? now + 0.2 : t.flashUntil,
     smokeUntil: flash ? now + 2 : t.smokeUntil,
     heatUntil: hot ? now + 2 : t.heatUntil,
-    trip: t.trip ?? r.trip ?? (hot ? r : undefined),
+    trip: r.trip ?? t.trip ?? (hot ? r : undefined),
   }
 }
 export function checklist(r: SimResult, t: ThermalState) {

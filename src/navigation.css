@@ -1,0 +1,56 @@
+nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px 12px;
+  max-width: 98%;
+  flex: none;
+}
+#views {
+  display: flex;
+  position: relative;
+  gap: 6px;
+  padding-bottom: 11px;
+}
+#views button {
+  padding: 0 0.85em;
+  height: 40px;
+}
+nav > #minus,
+nav > #plus {
+  width: 40px;
+  height: 40px;
+  font-size: 25px;
+  border-radius: 50%;
+  flex: none;
+}
+#morph {
+  position: absolute;
+  bottom: -11px;
+  left: 10%;
+  width: 80%;
+  margin: 0;
+  height: 18px;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#morph::-webkit-slider-runnable-track {
+  height: 5px;
+  background: #091729;
+  border-bottom: 1px solid #577089;
+  border-radius: 5px;
+}
+#morph::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 10px;
+  border-radius: 8px;
+  background: linear-gradient(#fff2b6, #eda441);
+  margin-top: -3px;
+  box-shadow: 0 1px 2px #000;
+}
+#base {
+  pointer-events: none;
+}

@@ -7,35 +7,81 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#07131d" />
-    <title>Circuit-Master</title>
+    <title>Circuit Master</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/console.css" />
+    <link rel="stylesheet" href="/src/navigation.css" />
+    <link rel="stylesheet" href="/src/compact.css" />
+    <link rel="stylesheet" href="/src/portrait.css" />
   </head>
   <body>
+    <div id="world" aria-hidden="true"><div id="dust"></div></div>
+    <header aria-label="Circuit Master"><b>Circuit</b><strong>Master</strong><i></i></header>
     <main>
-      <header>
-        <b><span>ϟ</span> Circuit-Master</b><small>LEVEL 01 &nbsp; / &nbsp; 9 V DC</small>
-      </header>
-      <h1>Light the red LED</h1>
-      <div class="checks">
-        <div id="current">15–20 mA</div>
-        <div id="watts">≤ 0.25 W</div>
-        <div id="intact">No blown parts</div>
+      <div id="stage">
+        <canvas id="base" aria-hidden="true"></canvas
+        ><canvas
+          id="game"
+          aria-label="Breadboard. Drag a component or a jumper end. Pinch to zoom and pan."
+        ></canvas>
       </div>
-      <p id="status" role="status"></p>
+      <nav class="case" aria-label="Board views">
+        <div id="views">
+          <button data-mode="0">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path d="M6 10h2m3 0h2m3 0h2M6 14h2m3 0h2m3 0h2" /></svg
+            >Bench
+          </button>
+          <button data-mode="50">
+            <svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM2 13l10 5 10-5M2 17l10 5 10-5" /></svg>X-Ray
+          </button>
+          <button data-mode="100">
+            <svg viewBox="0 0 24 24"><path d="M1 12h4l2-5 4 10 3-10 4 10 2-5h3" /></svg>Schematic
+          </button>
+          <input id="morph" type="range" min="0" max="100" value="0" aria-label="View morph" />
+        </div>
+        <button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+      </nav>
     </main>
-    <canvas aria-label="Breadboard. Drag components or wire ends. Pinch to zoom."></canvas>
-    <footer>
-      <div class="row">
-        <b>R1</b>
+    <aside class="case">
+      <section id="mission">
+        <div id="badge">01</div>
+        <div>
+          <small>Level 01</small>
+          <h1>Light the red LED</h1>
+        </div>
+      </section>
+      <section id="checks">
+        <div id="current">LED current <b>15–20 mA</b></div>
+        <div id="watts">Resistor power <b>≤ 0.25 W</b></div>
+        <div id="intact">No blown parts</div>
+      </section>
+      <section id="meter">
+        <div>
+          <small>LED current</small><span><output id="ma">0.00</output> mA</span>
+        </div>
+        <div>
+          <small>R1 power</small><span><output id="powerW">0.000</output> W</span>
+        </div>
+      </section>
+      <div id="status" role="status"></div>
+      <section id="select">
+        <small>Choose resistor</small>
         <div id="choices" role="group" aria-label="Resistance"></div>
-        <button id="flip">Flip LED</button>
+        <button id="flip">
+          <svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4" /></svg>Flip LED
+        </button>
+      </section>
+      <div id="action">
+        <button id="power">
+          <svg viewBox="0 0 24 24"><path d="M12 2v10M6.5 5a9 9 0 1 0 11 0" /></svg><span></span>
+        </button>
+        <button id="reset" aria-label="Reset Circuit">
+          <svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 1 9" /></svg>Reset
+        </button>
       </div>
-      <label for="morph"
-        ><b>View Morph</b><span>0% Bench</span><span>50% X-Ray</span><span>100% Schematic</span></label
-      >
-      <input id="morph" type="range" min="0" max="100" value="0" />
-      <div class="row"><button id="power">Power OFF</button><button id="reset">Reset Circuit</button></div>
-    </footer>
+    </aside>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
