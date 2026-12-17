@@ -1,0 +1,149 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #101f20;
+  color: #edf5ed;
+  font: 14px system-ui;
+  overscroll-behavior: none;
+  user-select: none;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+canvas {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  touch-action: none;
+  background:
+    radial-gradient(#26433e, transparent 75%),
+    radial-gradient(#34504a 1px, transparent 1px) center/18px 18px;
+}
+main,
+footer {
+  width: min(100%, 540px);
+  margin: auto;
+  padding: 12px 14px;
+}
+header,
+label,
+.row,
+.checks,
+#choices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+header {
+  font-size: 16px;
+}
+header span,
+small,
+label b,
+.row b {
+  color: #f8c363;
+}
+small {
+  font: 600 11px monospace;
+  letter-spacing: 1px;
+}
+h1 {
+  font-size: clamp(18px, 3vh, 24px);
+  margin: 9px 0;
+}
+.checks,
+label {
+  font-size: clamp(10px, 3vw, 13px);
+  color: #bad0cd;
+}
+.checks div:before {
+  content: '○ ';
+  font-weight: bold;
+}
+.checks .pass {
+  color: #74edba;
+}
+.checks .pass:before {
+  content: '✓ ';
+}
+p {
+  margin: 9px 0 0;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: #203736;
+  font-size: 13px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+p.win {
+  color: #86ffc3;
+  background: #124534;
+}
+p.bad {
+  color: #ffbfac;
+  background: #512725;
+}
+button {
+  flex: 1;
+  border: 1px solid #42615d;
+  background: #1b3232;
+  color: inherit;
+  font: 600 clamp(12px, 3vw, 14px) system-ui;
+  border-radius: 9px;
+  padding: 0 4px;
+  height: 42px;
+  white-space: nowrap;
+}
+button[aria-pressed='true'] {
+  background: #f8c363;
+  color: #211909;
+  border-color: transparent;
+}
+#choices {
+  flex: 3;
+}
+#power {
+  border-color: #f8c363;
+}
+#power[aria-pressed='true'] {
+  background: #78efbe;
+}
+label {
+  margin-top: 12px;
+}
+input {
+  width: 100%;
+  height: 30px;
+  accent-color: #f8c363;
+  margin: 0;
+}
+@media (max-height: 640px) and (orientation: landscape) {
+  body {
+    display: grid;
+    grid-template-columns: 1fr min(46vw, 400px);
+    grid-template-rows: 1fr 1fr;
+  }
+  canvas {
+    grid-area: 1/1/3/2;
+    height: 100%;
+    min-width: 0;
+  }
+  main,
+  footer {
+    padding: 5px;
+  }
+  h1 {
+    margin: 3px 0;
+  }
+  label,
+  .checks {
+    font-size: 10px;
+  }
+}
