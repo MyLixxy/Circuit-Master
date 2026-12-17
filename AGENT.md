@@ -22,3 +22,6 @@ Lightweight, offline-capable electronics learning game built for mobile Chrome (
 2. Keep simulation logic (`src/sim/`) 100% pure TypeScript so unit tests run headless.
 3. Always handle `window.devicePixelRatio` cleanly for sharp mobile canvas rendering.
 4. Before finishing any task, run `npm run build` and `npm test` and fix all errors.
+5. After every completed development task, all coding agents must update the root `STATUS.md` in the same change. Refresh the date, affected sections and actual build and test results. Keep implemented, in-progress, approved and proposed work distinct. Only describe behavior as verified when a check actually covered it.
+
+Follow the permanent review and approval workflow in [AGENTS.md](AGENTS.md).
