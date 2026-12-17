@@ -4,9 +4,24 @@ Circuit Master teaches electronics in Chrome on Android. Players build circuits 
 
 ## Leadership
 
+### Tier I — Director
+
 - **Director** — Project owner, responsible for vision and final approval.
-- **C.E.O. (Chief Engineering Officer)** — Codex handles implementation, testing, debugging and GitHub operations.
-- **C.S.O. (Chief Strategy Officer)** — ChatGPT handles teaching, brainstorming, engineering guidance and game design.
+
+### Tier II — Officers
+
+- **C.E.O. (Chief Engineering Officer)** — Codex retains exclusive responsibility for production code, implementation, testing, debugging and technical development.
+- **C.S.O. (Chief Strategy Officer)** — ChatGPT handles teaching, brainstorming, engineering guidance, game design and administrative repository documentation.
+
+### Tier III — Specialists
+
+- **L.A. (Lead Artist)** — Claude reports to the C.S.O. and handles artistic exploration, visual identity, graphics and interactive prototypes. Read-only GitHub access; no production implementation or repository writes. Check AGENTS.md, STATUS.md and relevant source files before artistic assignments. Use free-tier services only. The Director approves artistic direction; the C.S.O. reviews handoffs and the C.E.O. implements approved designs.
+
+## Administrative clearance
+
+- The C.S.O. may directly edit administrative documentation, leadership structures, responsibilities and project policies. Director approval authorizes associated commits, pushes, PRs and merges without additional routine approval, subject to repository protections and required checks.
+- The C.S.O. must verify changes before reporting completion and must not modify production code or write full multi-file implementations.
+- Avoid delegating administrative tasks to the C.E.O. when the C.S.O. can complete them directly.
 
 ## Technical constraints
 
