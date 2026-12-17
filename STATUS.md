@@ -11,6 +11,10 @@
 - The simulation uses breadboard connections to calculate LED current and resistor power. It models overheating and LED burnout. A blown LED stays off until reset.
 - The live checklist requires 15–20 mA, at most 0.25 W and no damaged parts. With the starting wiring, 390 Ω gives 17.5 mA and wins.
 
+## Development workflow
+
+[AGENTS.md](AGENTS.md) requires status updates before pushing and automatic PR creation or reuse. Merging into `main` requires Director approval.
+
 ## In progress
 
 No additional feature work was confirmed in the checkout or open GitHub issues and pull requests at review time.
@@ -33,6 +37,6 @@ These are suggestions awaiting approval.
 
 ## Latest local checks
 
-On 2026-12-17 against `03b44ef`, `npm run build` passed TypeScript checking and the Vite production build. `npm test` passed all 8 tests in 2 files.
+On 2026-12-17 on `codex/status-workflow`, `npm run build` passed TypeScript checking and the Vite production build. `npm test` passed all 8 tests in 2 files.
 
 Tests cover circuit behavior, damage, victory conditions and canvas pixel sizing. This run did not verify touch gestures, visual effects, Android performance or live GitHub Pages deployment.
