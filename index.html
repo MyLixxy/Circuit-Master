@@ -1,29 +1,41 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#07131d">
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07131d" />
     <title>Circuit-Master</title>
-    <style>
-      html, body {
-        margin: 0;
-        height: 100%;
-        overflow: hidden;
-        overscroll-behavior: none;
-        background: #07131d;
-      }
-      canvas {
-        display: block;
-        width: 100%;
-        height: 100%;
-        touch-action: none;
-        user-select: none;
-      }
-    </style>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <canvas aria-label="Circuit-Master Ready. Touch or drag to light up the grid."></canvas>
+    <main>
+      <header>
+        <b><span>ϟ</span> Circuit-Master</b><small>LEVEL 01 &nbsp; / &nbsp; 9 V DC</small>
+      </header>
+      <h1>Light the red LED</h1>
+      <div class="checks">
+        <div id="current">15–20 mA</div>
+        <div id="watts">≤ 0.25 W</div>
+        <div id="intact">No blown parts</div>
+      </div>
+      <p id="status" role="status"></p>
+    </main>
+    <canvas aria-label="Breadboard. Drag components or wire ends. Pinch to zoom."></canvas>
+    <footer>
+      <div class="row">
+        <b>R1</b>
+        <div id="choices" role="group" aria-label="Resistance"></div>
+        <button id="flip">Flip LED</button>
+      </div>
+      <label for="morph"
+        ><b>View Morph</b><span>0% Bench</span><span>50% X-Ray</span><span>100% Schematic</span></label
+      >
+      <input id="morph" type="range" min="0" max="100" value="0" />
+      <div class="row"><button id="power">Power OFF</button><button id="reset">Reset Circuit</button></div>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
