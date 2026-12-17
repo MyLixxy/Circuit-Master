@@ -33,6 +33,6 @@ These are suggestions awaiting approval.
 
 ## Latest local checks
 
-On 2026-12-17, branch `codex/consolidate-docs` passed `npm run build` for TypeScript checking and the Vite production build. `npm test` passed all 8 tests in 2 files.
+On 2026-12-17, branch `codex/routine-merges` passed `npm run build` for TypeScript checking and the Vite production build. `npm test` passed all 8 tests in 2 files.
 
 Tests cover circuit behavior, damage, victory conditions and canvas pixel sizing. This run did not verify touch gestures, visual effects, Android performance or live GitHub Pages deployment.

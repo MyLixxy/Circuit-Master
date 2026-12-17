@@ -28,10 +28,11 @@ Preserve the existing folder structure.
 
 ## Workflow for all coding agents
 
-- Task approval covers implementation, testing, commits, pushes to the task branch and PR creation or updates. Do not request repeated approval for routine operations.
-- Obtain Director approval before merging into `main`, making major architectural changes or performing destructive operations.
+- Task approval authorizes implementation, testing, status updates, commits, pushes, PR creation or updates and merging into `main` without further routine approval.
+- Request Director approval only for major architectural changes outside the approved scope, destructive operations or significant changes to project direction.
 - Before finishing any task, run `npm run build` and `npm test`. Fix errors and rerun failed checks.
 - After every completed development task, update [STATUS.md](STATUS.md) in the same change before pushing. Refresh the date, progress, bugs, plans and actual check results. Separate implemented, in-progress, approved and proposed work. Mark only tested behavior as verified.
 - Push review-ready work and automatically open a PR. When continuing the same task, reuse the branch and update its existing PR.
-- Confirm the push succeeded before reporting publication. Verify merges and deployments separately.
+- Automatically merge the PR into `main` once all required checks pass, conflicts are resolved and acceptance criteria are met. Respect GitHub branch protections and required reviews. Never bypass failed checks.
+- Confirm the push succeeded before reporting publication. Verify the merge on `main` before reporting completion. Verify deployments separately.
 - Keep documentation and reports concise. Report the PR link, branch, commit hash, test results and known issues.
