@@ -1,6 +1,6 @@
 # Circuit Master status
 
-**Last updated 2026-12-17 (UTC)** · **Phase — Playable Milestone 1**
+**Last updated 2026-12-18 (UTC)** · **Phase — Playable Milestone 1; 3D migration approved**
 
 [Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It is the only playable level.
 
@@ -23,6 +23,8 @@
 No additional gameplay features are confirmed in progress.
 
 ## Planned and approved work
+
+- Director approved moving production graphics to actual 3D on 2026-12-18. Preserve electrical simulation and existing gameplay. Three.js/WebGL is permitted under AGENTS.md; implementation and performance validation remain pending. The [standalone 3D prototype](prototype/Circuit_Master_3D_Prototype.html) is an exploratory reference, not production implementation.
 
 Offline play and Android APK packaging with Capacitor remain project goals. Neither has a dedicated implementation or a confirmed delivery date.
 
