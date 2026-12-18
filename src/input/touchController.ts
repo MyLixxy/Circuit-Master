@@ -1,3 +1,4 @@
+import type { Orbit } from '../render/workshop'
 import { unproject } from './projection'
 import { C, Scene, Part, Cursor, TAU, line, box, text, lift } from '../render/primitives'
 import { frame } from '../render/components'
@@ -53,7 +54,8 @@ export function drawLoupe(c: C, s: Scene, w: number, base: HTMLCanvasElement) {
   text(c, d.label, lx, y + R + 1, '#fff', 12)
   c.restore()
 }
-export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => void) {
+export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => void, lab: Orbit) {
+  const live = () => (state.target < 0.75 ? lab : undefined)
   let zoom = 1,
     dx = 0,
     dy = 0
@@ -62,7 +64,7 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
       v = state.view
     const px = e.clientX - rect.left,
       py = e.clientY - rect.top
-    return unproject(px, py, rect.width, rect.height, v, state.compression)
+    return live()?.plane(px, py) ?? unproject(px, py, rect.width, rect.height, v, state.compression)
   }
   type Position = ReturnType<typeof local>
   type Hit = { p: Part; i: number }
@@ -87,8 +89,7 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
       }
     }
     const h = found
-    if (h && h.id !== 'T+1' && h.id !== 'T-1' && !state.parts.some((o) => o !== p && o.ends.includes(h)))
-      return h
+    if (h && h.id !== 'T+1' && h.id !== 'T-1' && !state.parts.some((o) => o !== p && o.ends.includes(h))) return h
   }
   cv.onpointerdown = (e) => {
     const q = local(e)
@@ -96,6 +97,11 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
     fingers.set(e.pointerId, q)
     if (fingers.size > 1) {
       drag = state.drag = null
+      return
+    }
+    const button = live()?.project(-33, 383, 17)
+    if (button && Math.hypot(button.x - q.px, button.y - q.py) < Math.max(18, state.view.s * 15)) {
+      document.getElementById('power')!.click()
       return
     }
     let hit: Hit | undefined,
@@ -107,10 +113,18 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
           ? p.ends.map((h, i) => ({ i, x: h.x, y: h.y }))
           : [{ i: -1, ...lift(f.x, f.y, p.type === 'led' ? 34 : 14, state) }]
       for (const t of list) {
-        const d = Math.hypot(
-          Math.max(0, Math.abs(t.x - q.wx) - (p.type === 'resistor' ? 16 : 0)),
-          (t.y - q.wy) * state.compression,
+        const orbit = live()
+        const pt = orbit?.project(
+          t.i < 0 ? f.x : t.x,
+          t.i < 0 ? f.y : t.y,
+          p.type === 'led' ? 26 : p.type === 'wire' ? 9 : 13,
         )
+        const d = pt
+          ? Math.hypot(pt.x - q.px, pt.y - q.py) / Math.max(0.8, state.view.s)
+          : Math.hypot(
+              Math.max(0, Math.abs(t.x - q.wx) - (p.type === 'resistor' ? 16 : 0)),
+              (t.y - q.wy) * state.compression,
+            )
         if (d < best) {
           best = d
           hit = { p, i: t.i }
@@ -147,6 +161,10 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
     const previous = fingers.get(e.pointerId)!
     fingers.set(e.pointerId, q)
     if (!drag) {
+      if (live()) {
+        lab!.rotate(q.px - previous.px, q.py - previous.py)
+        return
+      }
       dx += q.px - previous.px
       dy += q.py - previous.py
       return
@@ -173,6 +191,12 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
     fingers.delete(e.pointerId)
     drag = state.drag = null
   }
+  document.getElementById('home')!.onclick = () => {
+    lab?.home()
+    zoom = 1
+    dx = dy = 0
+  }
+  document.getElementById('home')!.hidden = !lab
   function change(factor: number) {
     zoom = Math.min(3, Math.max(1, zoom * factor))
   }
