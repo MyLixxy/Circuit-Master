@@ -6,7 +6,7 @@
 
 ## Godot experiment · Director review only
 
-2026-12-18 UTC — [Standalone Level 1](prototype/godot/README.md) on the experimental branch. Production remains the web game. No migration or merge approved. Godot 4.7.2 circuit tests, Linux rendered input checks, Linux launch, Windows archive checks and Android APK signature verification passed. The production build passed with the existing chunk warning and all 26 web tests passed. Windows and Android runtime, hardware performance and audible output remain unverified. [Evaluation and proposed device checks](prototype/godot/EVALUATION.md).
+2026-12-18 UTC — [Standalone Level 1](prototype/godot/README.md) on the experimental branch. Production remains the web game. No migration or merge approved. Godot 4.7.2 circuit tests, Linux rendered input checks, Linux launch, Windows archive checks and Android APK signature verification passed. The production build passed with the existing chunk warning and all web tests passed (26 at the branch base, 27 on the separately checked e5eece4). Windows and Android runtime, hardware performance and audible output remain unverified. [Evaluation and proposed device checks](prototype/godot/EVALUATION.md).
 
 ## Administrative updates
 
