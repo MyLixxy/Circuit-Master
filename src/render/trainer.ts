@@ -1,130 +1,135 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { mesh, rod, clearParts } from './models'
+import { bench, battery, lead } from './bench'
+import { rod, resistor, clearParts } from './models'
 import type { Device, Layout, XY } from '../levels/equivalents/layout'
+import { gestures } from '../input/trainerGestures'
 
-const copper = 0xf8b457,
-  silver = 0xc2d7ed
-const at = ([x, y]: XY, z = 0) => new T.Vector3(x - 340, 180 - y, z)
-const colors = [0x241e23, 0x703c24, 0xe03322, 0xff7614, 0xffff1c, 0x09944f, 0x1e6ab2, 0x952e91, 0x888888, 0xfefefe]
-
-function housing(g: T.Group) {
-  const plate = (w: number, h: number, z: number, color: number) =>
-    mesh(g, new RoundedBoxGeometry(w, h, 14, 2, 7), color, at([340, 180], z), 0.31)
-  plate(668, 346, -26, 0x192437)
-  plate(670, 348, -18, 0xe39131)
-  plate(666, 344, -10, 0x294158)
-  plate(644, 322, -7, 0x13534e)
-  for (const x of [26, 654])
-    for (const y of [28, 332]) {
-      rod(g, at([x, y]), at([x, y], 4), 7, copper)
-      mesh(g, new T.BoxGeometry(9, 2, 1), 0x49271b, at([x, y], 4)).rotation.z = x + y
-    }
-  const pins = new T.InstancedMesh(
-    new T.CylinderGeometry(1.45, 1.45, 1, 6).rotateX(Math.PI / 2),
-    new T.MeshStandardMaterial({ color: 0x082d30 }),
-    31 * 15,
+const vec = (x: number, y: number, z = 0) => new T.Vector3(x, y, z)
+const sockets = Array.from({ length: 420 }, (_, i) => {
+  const row = i % 14
+  const y =
+    row < 2
+      ? -1.98 + row * 0.22
+      : row < 7
+        ? -1.34 + (row - 2) * 0.24
+        : row < 12
+          ? 0.38 + (row - 7) * 0.24
+          : 1.76 + (row - 12) * 0.22
+  return vec((-3.48 + Math.floor(i / 14) * 0.24) * 44, -y * 44)
+})
+// The trainer's wired sockets share the schematic's logical junctions.
+function point([x, y]: XY) {
+  const column = Math.round(((x - 70) * 29) / 534)
+  return vec((column - 14.5) * 10.56, ((180 - y) * 58.96) / 110)
+}
+const red = 0xb6231d,
+  black = 0x202224,
+  blue = 0x305b9e
+function jumper(g: T.Group, a: T.Vector3, b: T.Vector3, color: number, height = 13) {
+  const up = vec(0, 0, height)
+  lead(
+    g,
+    [a, a.clone().add(up), a.clone().lerp(b, 0.5).addScaledVector(up, 1.45), b.clone().add(up), b],
+    color,
+    1.85,
   )
-  for (let i = 0; i < pins.count; i++)
-    pins.setMatrixAt(i, new T.Matrix4().makeTranslation(((i % 31) - 15) * 20, (Math.floor(i / 31) - 7) * 20, 0))
-  g.add(pins)
 }
-function device(g: T.Group, { from, to, id, kind, value, name, selected }: Device) {
-  const a = at(from),
-    b = at(to),
-    mid = (t: number, z: number) =>
-      at(
-        [(from[0] + to[0]) / 2 + (from[0] === to[0] ? 0 : t), (from[1] + to[1]) / 2 + (from[0] === to[0] ? t : 0)],
-        z,
-      )
-  const dot = (x: number, y: number, z = 26) => mid(0, z).add(new T.Vector3(x, y, 0))
-  if (kind === 'post') {
-    rod(g, a, a.clone().setZ(11), 20, 0x111824)
-    rod(g, a.clone().setZ(10), a.clone().setZ(24), 17, id === 'A' ? 0xdc3827 : 0x277ae0)
-    rod(g, a.clone().setZ(24), a.clone().setZ(26), 10, selected ? 0x69ffb8 : copper)
-    rod(g, a.clone().setZ(26), a.clone().setZ(27), 6, 0x1e1822)
-    return
+function modulePart(g: T.Group, p: Device) {
+  const a = point(p.from),
+    b = point(p.to),
+    center = a.clone().lerp(b, 0.5)
+  const offset = (x: number, y: number, z: number) => center.clone().add(vec(x, y, z))
+  const at = (z: number) => offset(0, 0, z)
+  const pin = (q: T.Vector3) => rod(g, q, q.clone().setZ(4), 3.8, 0xaa8252)
+  if (p.kind === 'post') {
+    rod(g, a, at(10), 9, black)
+    rod(g, at(10), at(20), 8, p.id === 'A' ? red : blue)
+    rod(g, at(20), at(21), 5, p.selected ? 0x72edac : 0xd7a75b)
+    rod(g, at(21), at(22), 2.7, black)
+    return at(20)
   }
-  for (const [p, sign] of [
-    [a, -1],
-    [b, 1],
-  ] as const) {
-    const start = p.clone().setZ(2),
-      end = mid(sign * 40, 2)
-    rod(g, start, end, 3.4, copper)
-    rod(g, end, end.clone().setZ(6), 9, copper)
-    rod(g, end.clone().setZ(6), end.clone().setZ(7), 5, 0x101b28)
-    if (kind === 'socket' || kind === 'open') continue
-    const pin = end.clone().setZ(15)
-    rod(g, end, pin, 2.2, silver)
-    rod(g, pin, mid(0, 15), kind === 'link' ? 4 : 2.3, kind === 'link' ? 0xf0612d : silver)
+  if (p.kind === 'voltage' && p.id !== 'V2') {
+    battery(g, p.value + ' V', a, b)
+    return vec(-220, 0, 31)
   }
-  if (kind === 'resistor') {
-    const band = (x: number, width: number, r: number, color: number) =>
-      rod(g, mid(x - width / 2, 15), mid(x + width / 2, 15), r, color, 0.1)
-    const tint = id === 'RL' ? 0x80d8ea : 0xf1bf7e
-    band(0, 51, 10, tint)
-    for (const s of [-1, 1]) band(s * 21, 11, 11.5, tint)
-    const exponent = Math.floor(Math.log10(value!)) - 1
-    const digits = Math.round(value! / 10 ** exponent)
-    ;[Math.floor(digits / 10), digits % 10, exponent].forEach((d, i) => band(-14 + 10 * i, 4, 10.5, colors[d]))
-    band(20, 4, 12, 0xe9a13c)
-  }
-  if (kind === 'voltage' || kind === 'current' || kind === 'meter') {
-    rod(g, dot(0, 0, 3), dot(0, 0, 20), 34, selected ? 0x77ffc2 : 0x122338)
-    rod(g, dot(0, 0, 20), dot(0, 0, 24), 31, copper)
-    rod(g, dot(0, 0, 24), dot(0, 0), 28, kind === 'voltage' ? 0xae3023 : 0x134a85)
-    const line = (x: number, y: number, u: number, v: number) =>
-      rod(g, dot(x, y, 27), dot(u, v, 27), 2.5, 0xffffe1)
-    if (kind === 'voltage') {
-      line(-8, 11, 8, 11)
-      line(0, 3, 0, 19)
-      line(-8, -12, 8, -12)
-    } else if (kind === 'current') {
-      line(0, -17, 0, 16)
-      line(0, 16, -10, 5)
-      line(0, 16, 10, 5)
-    } else {
-      line(-17, 0, -10, 12)
-      line(-10, 12, 10, 12)
-      line(10, 12, 17, 0)
-      line(0, -12, name.endsWith('V') ? -8 : 8, 6)
+  if (p.kind === 'open' || p.kind === 'socket') {
+    for (const q of [a, b]) {
+      const plug = q.clone().lerp(center, 0.56)
+      rod(g, q, plug, 1.5, 0xaeb4b7, 0.75)
+      pin(plug)
+      rod(g, plug.clone().setZ(4), plug.clone().setZ(5), 2, black)
     }
+    return at(5)
   }
+  if (p.kind === 'link') {
+    jumper(g, a, b, red, 18)
+    return at(22)
+  }
+  pin(a)
+  pin(b)
+  if (p.kind === 'resistor') {
+    resistor(g, a, b, p.value!)
+    return at(19.5)
+  }
+  for (const q of [a, b]) rod(g, q, at(6), 2, black)
+  rod(g, at(3), at(15), 17, black)
+  rod(g, at(15), at(17), 16, 0xb87842, 0.65)
+  rod(g, at(17), at(18), 14, p.kind === 'voltage' ? red : blue)
+  const line = (x: number, y: number, u: number, v: number) =>
+    rod(g, offset(x, y, 19), offset(u, v, 19), 1.25, 0xfff3df)
+  if (p.kind === 'current') {
+    line(0, -9, 0, 9)
+    line(0, 9, -6, 3)
+    line(0, 9, 6, 3)
+  } else if (p.kind === 'voltage') {
+    line(-4, 5, 4, 5)
+    line(0, 1, 0, 9)
+    line(-4, -6, 4, -6)
+  } else {
+    line(-8, 2, -5, 7)
+    line(-5, 7, 5, 7)
+    line(5, 7, 8, 2)
+    line(0, -6, 3, 3)
+  }
+  return at(18)
 }
 
-// Static orthographic instrument. Only redraw when the model or viewport changes.
 export function trainer(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
-  if (!context) return
-  const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
-  const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-350, 350, 190, -190, 1, 1600)
-  const shell = new T.Group(),
-    parts = new T.Group()
-  housing(shell)
-  camera.position.set(0, -340, 830)
-  camera.lookAt(0, 0, 0)
-  const key = new T.DirectionalLight(0xffecd2, 2.3)
-  key.position.set(-290, 335, 470)
-  key.castShadow = true
-  Object.assign(key.shadow.camera, { left: -430, right: 430, top: 340, bottom: -340, far: 1300 })
-  key.shadow.normalBias = 0.5
-  key.shadow.mapSize.set(1024, 1024)
-  renderer.shadowMap.enabled = true
-  scene.add(shell, parts, key, new T.HemisphereLight(0xf8ffff, 0xffb87c, 1.85))
-  function draw() {
-    if (!canvas.clientWidth) return
-    const density = Math.min(devicePixelRatio, 2, 1440 / canvas.clientWidth)
-    renderer.setSize(canvas.clientWidth * density, canvas.clientHeight * density, false)
-    renderer.render(scene, camera)
-  }
+  const lab = bench(canvas, sockets)
+  if (!lab) return
+  const root = canvas.parentElement!
+  let pins: T.Vector3[] = []
+  const draw = gestures(root, lab, (zoom, dx, dy, moving) => {
+    if (canvas.hidden) return
+    lab.draw(zoom, dx, dy, moving, true)
+    root.querySelectorAll<HTMLElement>('[data-part]').forEach((button, i) => {
+      const { x, y } = lab.project(pins[i])
+      button.style.left = x + 'px'
+      button.style.top = y + 'px'
+    })
+  })
   new ResizeObserver(draw).observe(canvas)
-  canvas.addEventListener('webglcontextrestored', draw)
+  canvas.addEventListener('webglcontextrestored', () => {
+    lab.relight()
+    draw()
+  })
   return (layout: Layout) => {
-    clearParts(parts)
-    for (const [a, b] of layout.wires) rod(parts, at(a, 2), at(b, 2), 3.4, copper)
-    for (const part of layout.devices) device(parts, part)
+    clearParts(lab.parts)
+    const junctions = layout.devices.flatMap((d) => [d.from, d.to])
+    for (const [a, b] of layout.wires) {
+      const xs = [
+        ...new Set([
+          a[0],
+          b[0],
+          ...junctions.filter((q) => q[1] === a[1] && q[0] > a[0] && q[0] < b[0]).map((q) => q[0]),
+        ]),
+      ].sort((m, n) => m - n)
+      xs.slice(1).forEach((x, i) =>
+        jumper(lab.parts, point([xs[i], a[1]]), point([x, a[1]]), a[1] < 180 ? blue : black),
+      )
+    }
+    pins = layout.devices.map((p) => modulePart(lab.parts, p))
+    lab.relight()
     draw()
   }
 }

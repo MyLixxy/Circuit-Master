@@ -4,7 +4,7 @@ Open **Chapters → Thévenin & Norton** or use `/Circuit-Master/?chapter=001`. 
 
 ![The output terminals on the 3D trainer](bench.webp)
 
-Follow the instruction beside or below the circuit. Tap parts or their labels in either view. The schematic and 3D bench show the same terminals and switch positions. The notebook contains the formulas and explanations from completed steps. Enter calculated values in the displayed units, rounded to two decimal places or better.
+Follow the instruction beside or below the circuit. Drag to orbit, pinch to zoom and use the circular arrow to recenter. Tap parts or their labels in either view. The schematic and 3D bench show the same terminals and switch positions. The notebook contains the formulas and explanations from completed steps. Enter calculated values in the displayed units, rounded to two decimal places or better.
 
 The meters, ideal links and gaps are virtual. Never bridge a physical supply with a wire or an ammeter. For physical resistance measurements isolate the power and discharge stored energy safely first.
 

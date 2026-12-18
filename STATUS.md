@@ -1,6 +1,6 @@
 # Circuit Master status
 
-**Last updated 2026-12-18 (UTC)** · **Phase — Interactive chapters and linear DC analysis**
+**Last updated 2026-12-18 (UTC)** · **Phase — Shared 3D workbench**
 
 [Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It remains the independent starter workbench. Open Chapters for advanced lessons.
 
@@ -10,13 +10,13 @@
 
 ## Implemented
 
+- [Prototype comparison and controls](docs/3d/README.md). Level 1 and Chapter 001 now share the approved prototype’s Three.js perspective camera, lighting, battery, breadboard, mat and component materials. The starter retains 12 active columns and the original rail mapping. The chapter uses 30 columns, fixed training sockets, projected labels and a tighter view beside the lesson.
+- Drag empty space to orbit. Pinch or scroll to zoom, pan with two fingers while zoomed and use the circular arrow to recenter. Camera movement temporarily reduces pixel count. X-Ray reveals connected strips. Level 1 uses Canvas for effects, the schematic and compatibility fallback. Chapter 001 falls back to its interactive SVG schematic.
+
 - [Chapter 001 · Thévenin and Norton](docs/chapter-001/README.md) includes two replayable tutorials and five challenges from guided practice through mastery. The 79 steps use synchronized 3D and schematic views, virtual meters, source deactivation, model assembly and load comparisons.
 - The reusable chapter player offers direct chapter selection, ordered unlocks, saved checkpoints, contextual feedback, hints and a formula notebook. Progress is per browser. Tab storage is the fallback.
 - The linear DC solver supports multiple resistors, independent voltage and current sources, signed measurements, port resistance, conversion and verification. The nonlinear LED solver retains its Level 1 behavior and shares the matrix routine.
-
-- [WebGL2 workbench and screenshots](docs/3d/README.md). Three.js renders the instrument, parts, lights and shadows. Drag empty space to orbit, or tap the circular arrow to recenter. X-Ray reveals the connected strips. Canvas handles the schematic, effects, and fallback on devices without WebGL2.
 - Fixed the failure banner retaining an earlier resistor overload reading when the LED later burns out.
-
 - Move parts and jumper ends on a 9 V breadboard. Choose 100, 390 or 2200 Ω, flip the LED, switch power or reset the circuit.
 - Switch between Bench, X-Ray and Schematic views. Touch controls include a magnifier and two-finger pan and zoom.
 - The simulation uses breadboard connections to calculate LED current and resistor power. It models overheating and LED burnout. A blown LED stays off until reset.
@@ -45,6 +45,9 @@ Offline play and Android APK packaging with Capacitor remain project goals. Neit
 
 ## Latest local checks
 
-On 2026-12-18, `npm run build` passed with a Vite size warning for the shared Three.js chunk (567 kB, 143 kB gzip). `npm test` passed all 26 tests across seven files. These include independent multi-source and bridge calculations, virtual meters, signed equivalent checks, chapter scoring, checkpoint isolation, replay and the existing Level 1 regressions.
+On 2026-12-18, `npm run build` passed with a Vite size warning for the shared Three.js chunk (557 kB, 139 kB gzip). `npm test` passed 27 tests across seven files, including rotated component picking, socket projection, circuit behavior, thermal limits and chapter progression.
 
-Chromium with software WebGL2 at 1280 × 768 completed all seven stages and exercised wrong answers, locking, reload, replay and Level 1 dim output, victory, burnout and reset. Touch emulation at 390 × 844, 844 × 390 and 360 × 640 completed the first tutorial across both views, including numerical retry and two loads. Physical Android performance remains unverified.
+- Chromium with software WebGL2 at 1280 × 768 completed all 79 chapter steps. Checks covered incorrect answers, unlocks, reload, replay, virtual measurements and both views.
+- Level 1 checks covered opening and reconnecting a jumper and resistor, battery power, reversed polarity, dim output, 390 Ω victory, burnout, reset, orbit, zoom, X-Ray and schematic layout.
+- Touch emulation at 390 × 844, 844 × 390 and 360 × 640 completed the Thévenin tutorial with a numerical retry and both loads. Additional checks covered pinch zoom, moving the resistor, recentering and orbiting from a chapter target without submitting an answer.
+- With WebGL2 disabled, Level 1 reached victory and the chapter accepted a schematic tap. No physical Android frame-rate measurement was made.

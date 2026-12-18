@@ -1,165 +1,24 @@
-@media (max-height: 640px) and (orientation: landscape) {
-  body {
-    font-size: clamp(11px, 2.3dvh, 14px);
-    --side: max(254px, 31vw);
-  }
-  aside.case {
-    padding: 12px 14px 15px;
-    height: 96%;
-    right: 1vw;
-  }
-  #checks div {
-    line-height: 1.42;
-  }
-  #meter {
-    padding: 3px;
-  }
-  #status {
-    min-height: 2.9em;
-  }
-  #choices button {
-    height: 3.5em;
-  }
-  #views button {
-    height: 32px;
-  }
-  nav {
-    padding: 5px 12px 7px;
-    gap: 4px;
-  }
-  main {
-    top: 21%;
-  }
+@media(max-width:1200px) {
+  #views svg, header small { display:none }
+  body { font-size:14px }
+  button,#chapters,#choices button { padding:9px 7px }
+  #panelRow, nav,#views,#select,#choices {gap:5px}
 }
-@media (max-height: 450px) and (orientation: landscape) {
-  header {
-    font-size: 24px;
-  }
-  #badge,
-  #select small,
-  #choices i,
-  nav svg {
-    display: none;
-  }
-  #mission {
-    justify-content: center;
-  }
-  h1 {
-    display: inline;
-    margin-left: 6px;
-    font-size: 1.35em;
-  }
-  #checks {
-    padding: 0;
-    border: none;
-  }
-  #checks div {
-    line-height: 1.45;
-  }
-  output {
-    font-size: 1.35em;
-  }
-  #choices button {
-    height: 32px;
-  }
-  #views button {
-    padding: 0 7px;
-  }
-  nav > #minus,
-  nav > #plus {
-    width: 32px;
-    height: 32px;
-  }
+@media(max-width:1000px) {
+  #panelRow {width:100%;justify-content:center}
+  #checks {order:1;width:auto;margin-right:auto}
+  nav {order:2}
+  header span {display:none}
+  aside {padding-bottom:14px}
 }
-@media (orientation: landscape) and (min-width: 480px) {
-  #world {
-    background-size:
-      100% 100%,
-      100% 106%;
-    background-position:
-      center,
-      center -5vh;
-    background-repeat: no-repeat;
-    background-color: #271620;
-  }
-  main {
-    top: 28%;
-  }
-  nav.case:before,
-  nav.case:after {
-    display: none;
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  main {
-    top: 25%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #dust,
-  #world:after {
-    display: none;
-  }
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-@media (max-width: 735px) and (orientation: landscape) {
-  nav svg {
-    display: none;
-  }
-  #views button {
-    font-size: 11px;
-    padding: 0 0.42em;
-  }
-}
-@media (orientation: landscape) and (max-height: 350px) {
-  aside.case {
-    padding: 8px 12px 12px;
-  }
-  #meter {
-    padding: 1px;
-  }
-  #checks div {
-    line-height: 1.32;
-  }
-  #status {
-    padding: 1px 3px;
-  }
-  #views button {
-    font-size: 10px;
-  }
-  nav.case {
-    padding-inline: 6px;
-  }
-}
-@media (orientation: landscape) and (min-height: 351px) and (max-height: 450px) {
-  #choices button,
-  #action button,
-  #flip,
-  #action #power {
-    height: 38px;
-  }
-}
-@media (orientation: landscape) and (min-height: 451px) and (max-height: 510px) {
-  #choices i,
-  #badge {
-    display: none;
-  }
-  #mission {
-    justify-content: center;
-  }
-  #mission h1 {
-    display: inline;
-    margin-left: 6px;
-  }
-}
-@media (orientation: landscape) and (min-width: 736px) and (max-width: 900px) {
-  nav svg {
-    display: none;
-  }
-  #views button {
-    padding: 0 0.45em;
-  }
+@media(orientation:landscape) and (max-height:540px) {
+  body { --edge:5px; font-size:12px }
+  button,#choices button,#chapters {font-size:12px;padding:7px 6px}
+  header,aside {padding:5px 7px;gap:5px}
+  #home {top:57px;font-size:16px}
+  header b {font-size:14px}
+  #status,#checks {font-size:11px}
+  aside {padding-bottom:10px}
+  #plus,#minus {font-size:16px;padding:5px;width:32px}
+  #morph {bottom:-10px}
 }

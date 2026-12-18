@@ -21,14 +21,14 @@ function symbol({ from: [x, y], to: [u, v], kind, name }: Device) {
   }
   return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + (u === x ? 0 : -90) + ')">' + body + '</g>'
 }
-function button(p: Device, schematic: boolean, pick: (target: string) => void) {
+function button(p: Device, pick: (target: string) => void) {
   const b = document.createElement('button')
   const x = (p.from[0] + p.to[0]) / 2,
     y = (p.from[1] + p.to[1]) / 2
   const top = p.id === 'A' || p.to[0] !== p.from[0]
   const height = p.kind === 'post' ? 80 : 98
   b.style.left = (x + 10) / 7 + '%'
-  b.style.top = (190 + (y - 180) * (schematic ? 1 : 0.925) - (schematic ? 0 : 5)) / 3.8 + '%'
+  b.style.top = (y + 10) / 3.8 + '%'
   b.style.height = height / 3.8 + '%'
   b.dataset.part = p.id
   b.className = [p.kind, top ? 'above' : '', p.selected ? 'lit' : ''].join(' ')
@@ -47,7 +47,8 @@ export function workbench(root: HTMLElement, pick: (id: string) => void) {
   <div class="surface"><div id="fixture">
     <canvas aria-hidden="true"></canvas><svg aria-hidden="true" viewBox="-10 -10 700 380"></svg>
     <div id="targets" role="group" aria-label="Circuit parts"></div>
-  </div></div><div id="reading"></div>`
+  </div></div><div class="readout"><div id="reading"></div>
+    <div class="lens"><button aria-label="Zoom out">−</button><button aria-label="Center camera">⟳</button><button aria-label="Zoom in">+</button></div></div>`
   const canvas = root.querySelector('canvas')!,
     svg = root.querySelector('svg')!
   const render = trainer(canvas)
@@ -69,10 +70,11 @@ export function workbench(root: HTMLElement, pick: (id: string) => void) {
       svg.innerHTML =
         frame.wires.map(([a, b]) => '<path d="M' + a + ' L' + b + '"/>').join('') +
         frame.devices.map(symbol).join('')
-    else render!(frame)
+    root.querySelector<HTMLElement>('.lens')!.hidden = schematic
+    root.querySelector('#fixture')!.classList.toggle('spatial', !schematic)
     root.querySelector('#targets')!.replaceChildren(
       ...frame.devices.map((p) =>
-        button(p, schematic, (id) => {
+        button(p, (id) => {
           if (original && lab.assembly && lab.assembly !== 'built') {
             original = false
             draw()
@@ -82,6 +84,7 @@ export function workbench(root: HTMLElement, pick: (id: string) => void) {
         }),
       ),
     )
+    if (!schematic) render!(frame)
     const meter = frame.devices.find((p) => p.kind === 'meter')
     const caption =
       lab.assembly && !original
