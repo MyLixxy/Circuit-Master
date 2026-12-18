@@ -1,0 +1,28 @@
+# Director evaluation · Light the red LED
+
+**Recommendation — keep the web game in production.** Godot is promising for a native workshop. The strongest demonstration is to enable the pulse icon, follow the moving current, flip the diode and then deliberately overload it in the simulator. You can stay close to the parts throughout. This evaluation establishes neither a speed advantage nor the cost of migrating all chapters.
+
+![The epoxy lens and bent leads at a low camera angle](screenshots/detail.png)
+
+## What changed
+
+| Area | Production web game at 3d04815 | This experiment |
+| --- | --- | --- |
+| Graphics | Three.js/WebGL2 already offers a modeled bench, shadows, orbit and a rich illustrated workshop. Canvas provides diagrams and fallback. | A fully modeled bench and surrounding tools, custom sky reflections, molded geometry, swept leads, epoxy lens shader, light spill and smoke. The camera can inspect the parts at low angles. The decorative multimeter and tools have no gameplay. |
+| UI and learning | Free placement of parts and jumpers, X-Ray and schematic views, a checklist, magnification and chapter progression. | A landscape instrument dock, live readings, animated rocker, audible switch feedback, guided run and projected strip/current overlay. Only the two supply plugs move. Resistance and polarity change in place. No schematic, loupe, chapter persistence or advanced levels. |
+| Performance and delivery | The local Vite build produced about 1.1 MiB in dist, including a 567 kB shared 3D chunk before compression. Immediate browser access. | Offline launch with engine bundled. The APK is about 28 MiB. The desktop executable alone is about 71 MiB on Linux and 105 MiB on Windows. Eco reduces 3D resolution to 75% per axis, removes shadows and MSAA and caps at 30 FPS. High uses 4× MSAA and a 60 FPS cap. Neither cap is a measured frame rate. |
+| Development | One TypeScript toolchain, DOM, Canvas and Three.js. A tested general DC solver and reusable learning player already exist. | Godot ties cameras, material shaders, tweens, synthetic audio and input to one scene tree. Procedural modeling and custom UI drawing still require substantial code. Native testing, SDKs, signing and store delivery add work. |
+| Migration | Existing lessons, progress and tests are valuable assets. | The GDScript model solves just the fixed one-resistor, one-LED topology. A wider migration would require porting or sharing the full solver, lessons, saves and accessibility behavior. The branches have no runtime dependency on one another. |
+
+The design takes the battery, orbiting view and component interaction from the HTML 3D exploration and the electrical targets from production. It uses no CDN or web view. The current trace represents conventional direction, not electron drift speed. Leakage is rounded to zero on the meter. A short trips the simulated supply. Burnout or an overheated resistor freezes the first damaging readings until reset. This differs from the web game's continued simulation of a scorched resistor.
+
+## Evidence and limits
+
+- Godot 4.7.2 Standard, Compatibility renderer. Reference fixtures, reset, damage and all 1,014 powered configurations passed. A separate comparison against the web solver checked the two lead destinations (including open), both polarities and three resistors. The in-repo tests cover the standalone model and expected outcome counts. They do not import TypeScript.
+- Rendered Linux tests drove the viewport with synthetic mouse and touch events, including success, reverse bias, open circuit, protected short, burnout, repair, current trace and tutorial. See the [starting bench](screenshots/workshop.png), [844 × 390 layout](screenshots/compact.png), [guide](screenshots/guide.png), [trace](screenshots/trace.png) and [fault](screenshots/fault.png). The UI tests also exercise a resistor-only fault, replugging, orbit, pinch and keyboard centering. The captures are actual Godot frames.
+- In a 1280 × 800 virtual X display on Mesa llvmpipe, the 30-frame moving-camera sample averaged **2.08 FPS High** and **6.82 FPS Eco** after eight warm-up frames per mode. Final draw counts were 604 and 372. Software rendering was slow, V-Sync was unavailable and the machine was shared with build work. No matched web benchmark or hardware GPU measurement was performed. These results cannot predict handset performance.
+- Linux x64 was launched headlessly and on the virtual display. Gameplay automation ran from the project. Windows x64 was packaged and archive-tested only. Android arm64 was debug-signed and checked for ABI, minimum SDK 24, target SDK 36 and valid v2/v3 signatures. Android packaging warned about an optional themed icon resource. Standard icon files are present. Editor import logged sandbox socket errors for debug listeners. Import and exports finished.
+- No Windows or Android runtime test, physical touch or cutout checks, subjective audio test, sustained thermal measurement, accessibility review, store signing or device compatibility sweep. Linux used dummy audio. Very shallow camera angles can obscure a plug behind a component. Recenter before rewiring.
+- Production regression checks passed with 26 tests across seven files. The existing Vite chunk-size warning remains. The branch contains no production or deployment changes.
+
+**Decision gate** — compare both builds on the same budget Android phone before any platform decision. Measure cold start, battery drain, sustained frame times, text legibility and successful first-attempt plug placement. Check whether beginners can explain the difference between reverse bias and burnout. Test a second circuit topology against shared numerical fixtures before estimating a larger port.

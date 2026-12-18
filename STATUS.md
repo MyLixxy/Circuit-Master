@@ -4,6 +4,10 @@
 
 [Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It remains the independent starter workbench. Open Chapters for advanced lessons.
 
+## Godot experiment · Director review only
+
+2026-12-18 UTC — [Standalone Level 1](prototype/godot/README.md) on the experimental branch. Production remains the web game. No migration or merge approved. Godot 4.7.2 circuit tests, Linux rendered input checks, Linux launch, Windows archive checks and Android APK signature verification passed. The production build passed with the existing chunk warning and all 26 web tests passed. Windows and Android runtime, hardware performance and audible output remain unverified. [Evaluation and proposed device checks](prototype/godot/EVALUATION.md).
+
 ## Administrative updates
 
 - Director approved Claude as L.A. (Lead Artist), reporting to the C.S.O., and granted the C.S.O. administrative documentation clearance. See AGENTS.md. No production code changes.
