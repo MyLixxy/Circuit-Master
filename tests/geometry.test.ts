@@ -1,0 +1,27 @@
+import { expect, test } from 'vitest'
+import { hole, HOLES } from '../src/sim/breadboard'
+import { position, cable, pitch } from '../src/render/models'
+import { OrthographicCamera, Plane, Vector3, Raycaster, Vector2 } from 'three'
+
+test('jumper arc meets both sockets above the deck', () => {
+  const ends: [ReturnType<typeof hole>, ReturnType<typeof hole>] = [hole('T+2'), hole('A3')]
+  const arc = cable({ type: 'wire', id: 'W1', ends, color: 'red' })
+  expect(arc.getPoint(0)).toEqual(position(ends[0], 9))
+  expect(arc.getPoint(1).distanceTo(position(ends[1], 9))).toBeLessThan(0.001)
+  expect(arc.getPoint(0.5).z).toBeGreaterThan(30)
+})
+test('all sockets project back onto the rotated circuit plane', () => {
+  const camera = new OrthographicCamera(-250, 250, 220, -220, 1, 2000)
+  camera.position.set(210, -390, 430)
+  camera.up.set(0, 0, 1)
+  camera.lookAt(0, 0, 0)
+  camera.updateMatrixWorld()
+  const ray = new Raycaster()
+  for (const h of HOLES) {
+    const q = position(h).project(camera)
+    ray.setFromCamera(new Vector2(q.x, q.y), camera)
+    const v = ray.ray.intersectPlane(new Plane(new Vector3(0, 0, 1)), new Vector3())!
+    expect(v.x + 155).toBeCloseTo(h.x)
+    expect(230 - v.y / pitch).toBeCloseTo(h.y)
+  }
+})

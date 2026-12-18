@@ -54,3 +54,50 @@ nav > #plus {
 #base {
   pointer-events: none;
 }
+#workshop,
+canvas.flat {
+  transform: none;
+}
+#workshop {
+  pointer-events: none;
+  filter: drop-shadow(3px 12px 9px #100910aa);
+}
+#home {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  width: 39px;
+  height: 39px;
+  font-size: 24px;
+  z-index: 2;
+}
+#home[hidden] {
+  display: none;
+}
+/* Recessed instrument controls */
+aside.case,
+nav.case {
+  border-radius: 12px;
+  border-color: #b89c6d;
+  background:
+    repeating-linear-gradient(0deg, #ffffff04 0 1px, transparent 1px 3px),
+    linear-gradient(125deg, #415260, #202a35 52%, #13212b);
+}
+#home,
+#flip,
+#reset,
+#choices button,
+#views button {
+  border-radius: 6px;
+  border-bottom-width: 3px;
+}
+#meter {
+  border: 3px solid #0f151b;
+  box-shadow:
+    0 2px #75828a,
+    inset 0 4px 7px #030d16;
+}
+#home {
+  background: #263642;
+  color: #ffdb8c;
+}

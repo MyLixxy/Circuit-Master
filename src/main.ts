@@ -74,7 +74,7 @@ function refresh() {
       trip.resistorPower.toFixed(3) +
       ' W. Reset to retry.'
     : !powered
-      ? 'Drag parts or wire ends. Choose a resistor and power on.'
+      ? 'Drag parts to move. Drag empty space to orbit. Pinch to zoom.'
       : r.short
         ? 'Short circuit · Separate the power rails.'
         : checks.victory

@@ -1,9 +1,10 @@
+import type { Orbit } from './workshop'
 import { C, Scene, clamp, glow, TAU, line, lift } from './primitives'
 import { frame } from './components'
 
-export function effects(c: C, s: Scene) {
+export function effects(c: C, s: Scene, lab: Orbit) {
   const led = frame(s.parts.find((p) => p.type === 'led')!)
-  const o = lift(led.x, led.y, 34, s)
+  const o = lab?.elevated(led.x, led.y, 26) ?? lift(led.x, led.y, 34, s)
   const u = s.compression
   c.save()
   c.translate(o.x, o.y)
@@ -38,7 +39,7 @@ export function effects(c: C, s: Scene) {
   c.restore()
   if (s.overload) {
     const f = frame(s.parts.find((p) => p.type === 'resistor')!),
-      r = lift(f.x, f.y, 14, s)
+      r = lab?.elevated(f.x, f.y, 13) ?? lift(f.x, f.y, 14, s)
     c.save()
     c.translate(r.x, r.y)
     c.scale(1, 1 / u)

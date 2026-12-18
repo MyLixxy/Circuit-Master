@@ -1,3 +1,4 @@
+import { Orbit, workshop } from './workshop'
 import { effects } from './effects'
 import { indicator } from './chassis'
 import { distance } from '../input/projection'
@@ -30,14 +31,15 @@ function route(s: Scene) {
   }
   return null
 }
-function drawCurrent(c: C, s: Scene) {
+function drawCurrent(c: C, s: Scene, lab: Orbit) {
   if (!s.flowing || s.snap) return
   const path = route(s)
   if (!path) return
   let pts = [{ x: 12, y: 26 }]
   for (const { p, i } of path.steps) {
-    let seg =
-      p.type == 'wire'
+    let seg = lab
+      ? lab.track(p)
+      : p.type == 'wire'
         ? wirePoints(p, s)
         : [p.ends[0], lift(frame(p).x, frame(p).y, p.type == 'led' ? 34 : 14, s), p.ends[1]]
     pts = pts.concat(i ? [...seg].reverse() : seg)
@@ -78,14 +80,10 @@ export function drawScene(c: C, s: Scene) {
       if (p.type == type) ({ resistor: drawResistor, wire: drawWire, led: drawLED })[type](c, s, animated(s, p))
 }
 
-export function start(
-  cv: HTMLCanvasElement,
-  state: Scene,
-  refresh: () => void,
-  update: (now: number) => number,
-) {
+export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, update: (now: number) => number) {
   const ctx = cv.getContext('2d')!
-  const fit = controls(cv, state, refresh)
+  const lab = workshop(cv, state)
+  const fit = controls(cv, state, refresh, lab)
   const base = document.querySelector<HTMLCanvasElement>('#base')!
   const bg = base.getContext('2d')!
   let last = 0,
@@ -117,10 +115,17 @@ export function start(
     state.viewMorph += Math.abs(diff) < 0.003 ? diff : diff * (1 - Math.exp(-dt * 14))
     fit(w, h, k)
     const until = update(state.time)
+    const live = lab && state.target < 0.75 ? lab : undefined
+    if (lab) {
+      lab.cv.hidden = !live
+      base.hidden = !!live
+      cv.classList.toggle('flat', !!live)
+      if (live) lab.render(w, h, dpr, k)
+    }
     const led = state.parts.find((p) => p.type == 'led')!
     if (state.time < until && Math.random() < dt * 18) {
       const f = frame(led),
-        o = lift(f.x, f.y, 34, state)
+        o = live?.elevated(f.x, f.y, 32) ?? lift(f.x, f.y, 34, state)
       state.smoke.push({ x: o.x + Math.random() * 10 - 5, y: o.y - 8, age: 0 })
     }
     for (const q of state.smoke) {
@@ -142,13 +147,17 @@ export function start(
       state.view.y,
       state.view.s,
     ].join(',')
-    if (old !== key || state.snap) {
+    if (!live && (old !== key || state.snap)) {
       if (state.snap && state.time - state.snap.at >= 0.09) state.snap = undefined
       old = key
       bg.resetTransform()
       bg.clearRect(0, 0, base.width, base.height)
       transform(bg, dpr)
       drawScene(bg, state)
+    }
+    if (live) {
+      old = ''
+      state.snap = undefined
     }
     const animate = !!(
       state.flowing ||
@@ -163,11 +172,12 @@ export function start(
       ctx.resetTransform()
       ctx.clearRect(0, 0, cv.width, cv.height)
       if (animate) {
-        transform(ctx, dpr)
-        drawCurrent(ctx, state)
-        effects(ctx, state)
+        if (live) live.overlay(ctx, dpr)
+        else transform(ctx, dpr)
+        drawCurrent(ctx, state, live)
+        effects(ctx, state, live)
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-        drawLoupe(ctx, state, w, base)
+        drawLoupe(ctx, state, w, live?.cv ?? base)
       }
     }
     active = animate

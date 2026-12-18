@@ -1,6 +1,6 @@
 # Circuit Master status
 
-**Last updated 2026-12-18 (UTC)** · **Phase — Playable Milestone 1; 3D migration approved**
+**Last updated 2026-12-18 (UTC)** · **Phase — Playable Milestone 1; 3D workbench**
 
 [Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It is the only playable level.
 
@@ -10,7 +10,7 @@
 
 ## Implemented
 
-- The [cinematic workshop](docs/gameplay/README.md) adds a perspective board, animated electrical effects, live meters and responsive controls. Schematic view shows voltage readings when the lower board is free.
+- [WebGL2 workbench and screenshots](docs/3d/README.md). Three.js renders the instrument, parts, lights and shadows. Drag empty space to orbit, or tap the circular arrow to recenter. X-Ray reveals the connected strips. Canvas handles the schematic, effects, and fallback on devices without WebGL2.
 - Fixed the failure banner retaining an earlier resistor overload reading when the LED later burns out.
 
 - Move parts and jumper ends on a 9 V breadboard. Choose 100, 390 or 2200 Ω, flip the LED, switch power or reset the circuit.
@@ -23,8 +23,6 @@
 No additional gameplay features are confirmed in progress.
 
 ## Planned and approved work
-
-- Director approved moving production graphics to actual 3D on 2026-12-18. Preserve electrical simulation and existing gameplay. Three.js/WebGL is permitted under AGENTS.md; implementation and performance validation remain pending. The [standalone 3D prototype](prototype/Circuit_Master_3D_Prototype.html) is an exploratory reference, not production implementation.
 
 Offline play and Android APK packaging with Capacitor remain project goals. Neither has a dedicated implementation or a confirmed delivery date.
 
@@ -40,6 +38,6 @@ Offline play and Android APK packaging with Capacitor remain project goals. Neit
 
 ## Latest local checks
 
-On 2026-12-17, `npm run build` passed and `npm test` passed all 12 tests in 3 files. Tests include hole mapping under perspective and consecutive component failures.
+On 2026-12-18, the production build passed with a Vite size warning (589 kB JavaScript, 153 kB gzip). All 14 tests passed, including socket projection and wire geometry.
 
-Headless Chromium checked layouts at 12 sizes. Desktop and emulated phone interactions covered all views, moving parts and jumpers, zoom, pan, dim output, victory, reversal, burnout and reset. Steady powered play averaged about 60 animation callbacks per second in two four-second samples. See the [captures and timing details](docs/gameplay/README.md).
+Chromium with SwiftShader at 1280 × 768 and touch emulation at 390 × 844 covered component placement after orbiting, jumper disconnection and reconnection, view switching, reversal, dim output, victory, burnout and reset. Steady powered play averaged about 60 animation callbacks/s over three seconds with the 3D layer cached. A four-second desktop orbit sample improved from 7.2 to 13.8 callbacks/s with reduced resolution during movement. These are software-renderer measurements only.
