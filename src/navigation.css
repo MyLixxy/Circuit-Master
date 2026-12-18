@@ -101,3 +101,22 @@ nav.case {
   background: #263642;
   color: #ffdb8c;
 }
+#chapters {
+  position: absolute;
+  top: 5%;
+  right: calc(var(--side) + 4vw);
+  padding: .55em 1.1em;
+  font-weight: 900;
+  text-decoration: none;
+  background: #182e44;
+  color: var(--gold);
+  border: 2px solid #efb150;
+  border-radius: 16px;
+  box-shadow: 0 3px 5px #0008;
+  z-index: 4;
+}
+#chapters:hover { color: white }
+.learning > :is(main, aside, header, #chapters) { display: none }
+@media (orientation: portrait) {
+  #chapters { left: 3vw; top: 9%; right: auto; padding: .32em .85em }
+}

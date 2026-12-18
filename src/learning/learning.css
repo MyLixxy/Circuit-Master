@@ -1,0 +1,160 @@
+#academy {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  background: linear-gradient(140deg, #0d172580, #15162c99);
+  font-size: clamp(15px, 1.16vw, 20px);
+  overflow: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, 2vw) max(14px, env(safe-area-inset-bottom));
+  line-height: 1.46;
+}
+#academy [hidden] { display: none }
+#academy a { color: var(--gold); text-decoration: none; font-weight: 900 }
+#academy small { font-weight: 900; letter-spacing: .095em }
+#academy h1 { font-size: 1.85em }
+#academy h2 { font: 1.65em/1.1 Lilita; margin: .68em 0 .36em }
+#academy h3 { color: var(--mint); margin: .7em 0 }
+#academy p { margin: .55em 0 .95em }
+#academy button { font-weight: 850; padding: .5em .82em; min-height: 41px; white-space: normal }
+#academy button:disabled { opacity: .6 }
+#academy :focus-visible { outline: 3px solid var(--mint); outline-offset: 3px }
+.catalog { margin: auto; width: min(100%, 630px); padding: clamp(20px, 3vw, 42px) }
+.catalog h1 { margin-top: .28em }
+.course-list { display: grid; gap: 9px }
+.course-list > * {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #0c2037;
+  border: 1px solid #617f97;
+  border-radius: 13px;
+  padding: .63em .9em;
+}
+.course-list [aria-disabled] { color: #dae5f3; opacity: .64; border-color: transparent }
+.course-list b {
+  background: #254562;
+  border-radius: 10px;
+  min-width: 2.4em;
+  text-align: center;
+  padding: .38em;
+  font: 1.05em Lilita;
+}
+.course-list span { color: white; font-weight: 850; line-height: 1.2 }
+.course-list small { display: block; font-size: .68em; margin-bottom: .28em }
+.course-list strong { margin-left: auto; font-size: .85em; white-space: nowrap }
+.course-list a:hover { border-color: var(--gold); background: #1b3246 }
+.lab {
+  margin: auto;
+  width: min(100%, 1600px);
+  height: min(100%, 990px);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr clamp(342px, 32%, 510px);
+  grid-template-rows: auto 1fr auto;
+  gap: 15px clamp(16px, 2vw, 42px);
+}
+#academy:has(.lab) { grid-template: minmax(0,1fr) / minmax(0,1fr); overflow: hidden }
+.lab-head { display: flex; align-items: center; grid-column: 1/-1; gap: 1em }
+.lab-head h1 { text-shadow: 0 2px 5px #070c1b }
+.lab-head a, #caution, #reading, #storage {
+  background: #102033eb;
+  padding: .5em .85em;
+  border-radius: 12px;
+  text-align: center;
+}
+.lab-head a { white-space: nowrap; border: 1px solid #ffc05070 }
+#notes { margin-left: auto }
+#caution { grid-area: 3/1; font-size: .88em; color: #ffe2a5 }
+#panel { grid-area: 2/2/4/3; align-self: center; max-height: 100%; display: flex; min-height: 0 }
+#page { width: 100%; padding: 1.25em 1.5em 1.7em; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain }
+.step-line { display: flex; align-items: center; justify-content: space-between }
+#academy #restart { font-size: .82em; border: 0; background: none; box-shadow: none; padding: 0 }
+#page progress {
+  appearance: none;
+  height: 7px;
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  display: block;
+  overflow: hidden;
+  accent-color: var(--mint);
+}
+#page progress::-webkit-progress-bar { background: #0c1b2c }
+#page progress::-webkit-progress-value { background: var(--mint) }
+#work { display: grid; gap: 10px; margin-top: .8em }
+#work button { text-align: left; justify-content: flex-start; line-height: 1.28 }
+#work form, #work label { display: flex; align-items: center; gap: .6em; min-width: 0 }
+#work input {
+  width: 100%;
+  min-width: 0;
+  font: 700 1.12em Nunito;
+  padding: .48em;
+  background: #0f2237;
+  color: var(--mint);
+  border-radius: 10px;
+  border: 1px solid #8aa3b9;
+  user-select: text;
+}
+.precision { font-size: .83em; color: #d0dfec }
+#feedback:not(:empty), .touch {
+  border-radius: 12px;
+  background: #0b1b2ebd;
+  padding: .85em;
+  font-weight: 800;
+}
+#feedback:not(:empty) { margin-top: .9em }
+.touch { color: #8adfff }
+#feedback.good { color: var(--mint) }
+#feedback.retry { color: #ffc08f }
+#extra summary { cursor: pointer; padding: 1em 0 0; color: var(--gold) }
+#academy .go {
+  margin-top: 1em;
+  display: block;
+  padding: .68em;
+  background: linear-gradient(#ffe6a1, #ffb83e);
+  color: #3b2116;
+  text-align: center;
+  text-shadow: none;
+  width: 100%;
+  border-radius: 12px;
+  font-weight: 1000;
+}
+#work table { text-align: center; background: #132236; border-radius: 12px; font-size: .9em }
+#work th { color: var(--gold) }
+#work td { padding: .4em; border-top: 1px solid #41576b; font-variant-numeric: tabular-nums }
+#academy dialog {
+  max-width: min(94%, 520px);
+  padding: 1.5em;
+  color: inherit;
+  background: #182f45;
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  max-height: 86dvh;
+}
+#academy dialog form { float: right; position: sticky; top: 0 }
+#academy dialog::backdrop { background: #041125ac }
+@media (orientation:portrait), (max-width:640px) {
+  #academy { padding: max(9px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); font-size: 15px }
+  .lab { grid-template-columns: 100%; grid-template-rows: auto min(37dvh, 83vw) auto 1fr; gap: 9px }
+  #panel { grid-area: 4/1; align-self: stretch }
+  #caution { font-size: .76em; line-height: 1.22; padding: .45em }
+  .catalog { padding: 22px 14px }
+  .course-list > * { padding: .65em .5em; gap: 8px }
+  .course-list b { min-width: 2em }
+}
+@media (max-width:920px), (max-height:600px) {
+  #academy .lab-head h1 { font-size: 1.19em }
+  .lab-head { gap: .5em }
+  .lab-head a, #academy .lab-head button { padding: .45em; font-size: .88em }
+  #page { padding: .8em 1.1em 1.25em }
+  #academy #page h2 { font-size: 1.4em; margin-top: .47em }
+  #academy button { padding: .43em .65em }
+  #panel:before, #panel:after { display: none }
+}
+@media (orientation:landscape) and (max-width:970px), (orientation:landscape) and (max-height:540px) {
+  #academy { padding: 7px 12px 12px; font-size: 14px }
+  .lab { grid-template-columns: 1fr 38%; grid-template-rows: auto 1fr auto; gap: 8px 12px }
+  #panel { grid-area: 2/2/4/3 }
+  #caution { font-size: .78em; padding: .4em }
+}
