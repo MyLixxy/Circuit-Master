@@ -1,0 +1,74 @@
+#instrument {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 5px;
+  min-height: 0;
+  min-width: 0;
+}
+.instruments { display: flex; gap: 6px; justify-content: center; align-items: center }
+.toggle { display: flex; gap: 4px; padding: 5px; border-radius: 15px; background: #102033cc }
+.surface { container-type: size; display: grid; place-items: center }
+#fixture {
+  position: relative;
+  width: min(100cqw, 184cqh);
+  aspect-ratio: 700/380;
+  container-type: inline-size;
+  filter: drop-shadow(0 8px 10px #0b0b1e66);
+}
+#fixture canvas, #fixture svg, #targets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  cursor: auto;
+}
+#fixture svg {
+  background-color: #102942;
+  background-image: linear-gradient(#a2ddff0c 1px,transparent 1px),linear-gradient(90deg,#a2ddff0c 1px,transparent 1px);
+  background-size: 4cqw 4cqw;
+  border: 2px solid #5b879c;
+  border-radius: 14px;
+  stroke: #92dbff;
+  stroke-width: 4;
+}
+#fixture svg text { font: bold 26px Nunito; stroke: none; fill: var(--gold) }
+#academy #targets button {
+  position: absolute;
+  display: flex;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  box-shadow: none;
+  font: 900 clamp(11px, 2.75cqw, 23px)/1.1 Nunito;
+  color: white;
+  width: max(41px, 15.5%);
+  min-height: 38px;
+}
+#targets span {
+  position: absolute;
+  top: 100%;
+  transform: translateY(-35%);
+  background: #101d30f5;
+  border: 1px solid #768ba1;
+  border-radius: .55em;
+  white-space: nowrap;
+  padding: .22em .36em;
+  letter-spacing: -.035em;
+}
+#targets .above span { top: 0; transform: translateY(-55%) }
+#targets .post span { color: #ffd470; padding-inline: .58em }
+#targets .socket span { color: var(--gold); border: 1.5px dashed }
+#targets .open span { color: #c6d8e3 }
+#targets .lit span, #targets .meter span, #targets button:hover span {
+  color: var(--mint);
+  border-color: currentColor;
+  box-shadow: 0 0 10px #20fbaf88;
+}
+#reading { justify-self: center; font-weight: 850; color: var(--mint); letter-spacing: .02em }
+@media (max-width:1000px), (max-height:560px) {
+  #reading { font-size: .83em; padding: .38em .75em }
+  #academy .toggle button { font-size: clamp(11px, 2.95vw, 13px); min-height: 34px; padding: .3em .5em }
+  .toggle { padding: 3px; gap: 3px }
+}

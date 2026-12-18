@@ -1,14 +1,18 @@
 # Circuit Master status
 
-**Last updated 2026-12-18 (UTC)** · **Phase — Playable Milestone 1; 3D workbench**
+**Last updated 2026-12-18 (UTC)** · **Phase — Interactive chapters and linear DC analysis**
 
-[Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It is the only playable level.
+[Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It remains the independent starter workbench. Open Chapters for advanced lessons.
 
 ## Administrative updates
 
 - Director approved Claude as L.A. (Lead Artist), reporting to the C.S.O., and granted the C.S.O. administrative documentation clearance. See AGENTS.md. No production code changes.
 
 ## Implemented
+
+- [Chapter 001 · Thévenin and Norton](docs/chapter-001/README.md) includes two replayable tutorials and five challenges from guided practice through mastery. The 79 steps use synchronized 3D and schematic views, virtual meters, source deactivation, model assembly and load comparisons.
+- The reusable chapter player offers direct chapter selection, ordered unlocks, saved checkpoints, contextual feedback, hints and a formula notebook. Progress is per browser. Tab storage is the fallback.
+- The linear DC solver supports multiple resistors, independent voltage and current sources, signed measurements, port resistance, conversion and verification. The nonlinear LED solver retains its Level 1 behavior and shares the matrix routine.
 
 - [WebGL2 workbench and screenshots](docs/3d/README.md). Three.js renders the instrument, parts, lights and shadows. Drag empty space to orbit, or tap the circular arrow to recenter. X-Ray reveals the connected strips. Canvas handles the schematic, effects, and fallback on devices without WebGL2.
 - Fixed the failure banner retaining an earlier resistor overload reading when the LED later burns out.
@@ -24,14 +28,14 @@ No additional gameplay features are confirmed in progress.
 
 ## Planned and approved work
 
-- Director approved the universal interactive chapter learning policy on 2026-12-18 (see AGENTS.md): what/how/why tutorials, guided practice, understanding tests, calculation challenges, expert and mastery stages, direct chapter access with within-chapter progression, and explanatory feedback. Not yet implemented.
-- First advanced chapter: Thévenin and Norton equivalents. Requires generalized linear DC solver support for multiple resistors and independent voltage/current sources, virtual measurements, equivalent construction and load verification. Implementation pending.
+The Director approved the [interactive learning policy](AGENTS.md) on 2026-12-18. Future chapters follow the same difficulty sequence.
 
 Offline play and Android APK packaging with Capacitor remain project goals. Neither has a dedicated implementation or a confirmed delivery date.
 
 ## Known bugs and limitations
 
-- The solver supports one battery, one resistor and one LED with jumpers. A scorched resistor fails the checklist but still conducts.
+- Level 1 models one battery, one resistor and one LED with jumpers. A scorched resistor fails the checklist but still conducts.
+- Chapter 001 uses fixed training sockets. The general DC solver rejects singular ideal-source circuits. Both browser storage mechanisms being blocked prevents persistent unlocks.
 - Physical Android performance remains unverified. The smallest landscape layouts use compact controls.
 
 ## Proposed next priorities
@@ -41,6 +45,6 @@ Offline play and Android APK packaging with Capacitor remain project goals. Neit
 
 ## Latest local checks
 
-On 2026-12-18, the production build passed with a Vite size warning (589 kB JavaScript, 153 kB gzip). All 14 tests passed, including socket projection and wire geometry.
+On 2026-12-18, `npm run build` passed with a Vite size warning for the shared Three.js chunk (567 kB, 143 kB gzip). `npm test` passed all 26 tests across seven files. These include independent multi-source and bridge calculations, virtual meters, signed equivalent checks, chapter scoring, checkpoint isolation, replay and the existing Level 1 regressions.
 
-Chromium with SwiftShader at 1280 × 768 and touch emulation at 390 × 844 covered component placement after orbiting, jumper disconnection and reconnection, view switching, reversal, dim output, victory, burnout and reset. Steady powered play averaged about 60 animation callbacks/s over three seconds with the 3D layer cached. A four-second desktop orbit sample improved from 7.2 to 13.8 callbacks/s with reduced resolution during movement. These are software-renderer measurements only.
+Chromium with software WebGL2 at 1280 × 768 completed all seven stages and exercised wrong answers, locking, reload, replay and Level 1 dim output, victory, burnout and reset. Touch emulation at 390 × 844, 844 × 390 and 360 × 640 completed the first tutorial across both views, including numerical retry and two loads. Physical Android performance remains unverified.

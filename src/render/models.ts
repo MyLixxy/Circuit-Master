@@ -15,7 +15,7 @@ export function mesh(group: T.Group, geo: T.BufferGeometry, color: number | stri
   group.add(obj)
   return obj
 }
-function rod(group: T.Group, a: T.Vector3, b: T.Vector3, r: number, color: number | string, metal = 0.35) {
+export function rod(group: T.Group, a: T.Vector3, b: T.Vector3, r: number, color: number | string, metal = 0.35) {
   const delta = b.clone().sub(a)
   const m = mesh(group, new T.CylinderGeometry(r, r, delta.length(), 24), color, a.clone().lerp(b, 0.5), metal)
   m.quaternion.setFromUnitVectors(up, delta.normalize())
