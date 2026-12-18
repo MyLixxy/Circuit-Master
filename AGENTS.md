@@ -41,6 +41,14 @@ Preserve the existing simulation, shared types and level architecture. The C.E.O
 - `src/levels/one.ts` exports Level 1 as a typed `LevelConfig`. Keep new JSON level definitions in `src/levels/` and match that type.
 - `tests/` contains Vitest checks for circuit physics, level outcomes and canvas sizing.
 
+## Educational design policy
+
+- Every chapter begins with a replayable interactive tutorial explaining what the concept is, how to apply it step by step, and why each operation works. Use the 3D workbench and schematic views where appropriate; require meaningful learner interactions rather than passive reading alone.
+- Follow the progression: tutorial, easy guided practice, medium understanding tests, hard calculation challenges, expert independent analysis, and mastery challenge. Gradually reduce guidance; provide optional hints and formula references where appropriate.
+- Allow direct access to any chapter without completing earlier chapters. Unlock harder levels within a chapter by demonstrating understanding of its preceding stages. Preserve progress and allow replay.
+- Explain mistakes with actionable conceptual feedback, not merely incorrect-answer messages. Verify calculations and circuit behavior using the simulation where applicable.
+- The first advanced chapter priority is Thévenin and Norton equivalents, with general linear DC circuit support, virtual measurement, source deactivation, equivalent construction and verification across loads. Never teach shorting a live physical voltage source; ideal-source deactivation is a simulation/analysis operation.
+
 ## Workflow for all coding agents
 
 - Task approval authorizes implementation, testing, status updates, commits, pushes, PR creation or updates and merging into `main` without further routine approval.
