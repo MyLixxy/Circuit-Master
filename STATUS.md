@@ -24,6 +24,9 @@ No additional gameplay features are confirmed in progress.
 
 ## Planned and approved work
 
+- Director approved the universal interactive chapter learning policy on 2026-12-18 (see AGENTS.md): what/how/why tutorials, guided practice, understanding tests, calculation challenges, expert and mastery stages, direct chapter access with within-chapter progression, and explanatory feedback. Not yet implemented.
+- First advanced chapter: Thévenin and Norton equivalents. Requires generalized linear DC solver support for multiple resistors and independent voltage/current sources, virtual measurements, equivalent construction and load verification. Implementation pending.
+
 Offline play and Android APK packaging with Capacitor remain project goals. Neither has a dedicated implementation or a confirmed delivery date.
 
 ## Known bugs and limitations
