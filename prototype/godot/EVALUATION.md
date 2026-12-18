@@ -4,6 +4,10 @@
 
 ![The epoxy lens and bent leads at a low camera angle](screenshots/detail.png)
 
+## 0.2 device evaluation
+
+[APK and controls](README.md) · [Level 1 benchmark](https://github.com/MyLixxy/Circuit-Master/blob/main/docs/3d/benchmark.md). The baseline below describes 0.1. The 0.2 target override leaves Eco and High rendering intact. A 15-second post-draw timing sample completed under Linux llvmpipe. No Xiaomi measurements are available.
+
 ## What changed
 
 | Area | Production web game at [e5eece4](https://github.com/MyLixxy/Circuit-Master/tree/e5eece4/docs/3d) | This experiment |

@@ -13,6 +13,7 @@ var lamp_tween: Tween
 var facing_reverse := false
 var rocker_tween: Tween
 var boot := true
+var meter = preload("res://frame_meter.gd").new()
 
 func _ready():
 	add_child(bench)
@@ -36,6 +37,8 @@ func _ready():
 	add_child(smoke)
 	add_child(controls)
 	controls.setup(self)
+	meter.hud = hud
+	add_child(meter)
 	quality(not OS.has_feature("mobile"))
 	refresh()
 	boot = false
@@ -45,7 +48,7 @@ func quality(high: bool):
 	get_viewport().msaa_3d = Viewport.MSAA_4X if high else Viewport.MSAA_DISABLED
 	get_viewport().scaling_3d_scale = 1.0 if high else 0.75
 	bench.sun.shadow_enabled = high
-	Engine.max_fps = 60 if high else 30
+	meter.configure(high)
 
 func _process(dt):
 	if note_time > 0:
@@ -73,9 +76,16 @@ func action(key: String):
 				notify("Connected strips  ·  Moving dots show current direction.")
 			else:
 				notify("",0)
+		"fps":
+			meter.toggle()
+		"sample":
+			meter.reset(meter.mode == meter.Mode.LIVE)
+		"target":
+			meter.toggle_target()
+			notify("Target %d FPS  ·  Display and system limits apply" % Engine.max_fps)
 		"detail","eco":
 			quality(not hud.detail)
-			notify("High quality  ·  Shadows and smoothing" if hud.detail else "Eco  ·  Reduced resolution, 30 FPS cap")
+			notify("High quality  ·  Shadows and smoothing" if hud.detail else "Eco  ·  Reduced resolution, no shadows")
 		"sound","muted":
 			hud.muted = not hud.muted
 			AudioServer.set_bus_mute(0,hud.muted)

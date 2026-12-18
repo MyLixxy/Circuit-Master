@@ -120,6 +120,7 @@ func run():
 	check(app.model.red==3,"Reinsert parked lead")
 	await press("detail")
 	check(not ui.detail,"Quality toggle")
+	await check_meter()
 	check_camera()
 	for player in app.sound.players:
 		player.stop()
@@ -154,3 +155,35 @@ func check_camera():
 	key.pressed = true
 	root.push_input(key,true)
 	check(app.controls.destination.z==1.0,"Keyboard recenter")
+
+
+func check_meter():
+	check(not ui.show_fps and Engine.max_fps==30,"Eco default, hidden meter")
+	await press("fps")
+	check(ui.show_fps and app.meter.enabled,"Open meter")
+	await press("target")
+	check(ui.cap==144 and Engine.max_fps==144 and not app.bench.sun.shadow_enabled,"Fast Eco")
+	check(root.scaling_3d_scale==0.75 and root.msaa_3d==Viewport.MSAA_DISABLED,"Eco unchanged")
+	await press("eco")
+	check(ui.detail and Engine.max_fps==144 and app.bench.sun.shadow_enabled,"Fast High")
+	check(root.scaling_3d_scale==1.0 and root.msaa_3d==Viewport.MSAA_4X,"High unchanged")
+	await press("sample")
+	check(app.meter.mode==app.meter.Mode.SAMPLING,"Start sample")
+	# Deterministic post-draw timestamps, including one slow frame.
+	app.meter.reset(true)
+	app.meter.measure(1)
+	for i in 1498:
+		app.meter.measure(1+(i+1)*10000)
+	app.meter.measure(15000001)
+	check(ui.sample=="Live" and "Held  99.9 FPS" in ui.metrics[0],"Timed result")
+	check("10.00 p95" in ui.metrics[1] and "20.00 max" in ui.metrics[1],"Tail timings")
+	await wait_frames(2)
+	await photo("meter")
+	await press("sample")
+	check(app.meter.mode==app.meter.Mode.LIVE,"Release sample")
+	await press("target")
+	check(Engine.max_fps==60,"High default restored")
+	await press("detail")
+	check(Engine.max_fps==30,"Eco default restored")
+	await press("fps")
+	check(not app.meter.enabled and "sample" not in ui.buttons,"Hide meter")

@@ -5,6 +5,10 @@ var result: Dictionary
 var tracing := false
 var muted := false
 var detail := true
+var cap := 60
+var show_fps := false
+var sample := "15 s"
+var metrics := []
 var help := false
 var note := ""
 var sockets := []
@@ -33,6 +37,17 @@ func _draw():
 	draw_line(Vector2(210,27),Vector2(210,80),LINE,1.5)
 	text("L E V E L   0 1",237,34,14,GOLD,true)
 	text("Light the red LED",236,65,30,WHITE,true)
+	var left := w-649
+	button("fps",Rect2(left,24,70,58),Color("145e55") if show_fps else PANEL)
+	text("FPS",left+35,53,19,WHITE,true,1)
+	button("target",Rect2(left+76,24,126,58),PANEL)
+	text("Target %d" % cap,left+139,53,17,CYAN if cap==144 else WHITE,true,1)
+	if show_fps:
+		button("sample",Rect2(left+208,24,92,58),PANEL)
+		text(sample,left+254,53,18,GOLD,true,1)
+		panel(Rect2(24,92,430,18+26*metrics.size()),PANEL,12,LINE)
+		for i in metrics.size():
+			text(metrics[i],37,114+26*i,18,MINT if i==0 else WHITE)
 	for i in 5:
 		var key = ["probe","reset","detail" if detail else "eco","muted" if muted else "sound","help"][i]
 		var x := w-309+64*i

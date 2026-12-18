@@ -10,7 +10,11 @@ An independent, offline experiment in a 3D electronics workshop. Can you get a r
 
 **Linux x64** — Extract the Linux ZIP. In that folder open a terminal and run `chmod +x CircuitMaster.x86_64` followed by `./CircuitMaster.x86_64`. A graphical desktop with OpenGL 3.3 support is required.
 
-**Android** — The evaluation APK targets 64-bit ARM phones running Android 7 or later with OpenGL ES 3. Use a test device that allows installing a debug-signed APK. Open the downloaded file, choose **Install**, then **Open**. Play in landscape. No internet permission is requested.
+**Android** — [Download Circuit Master Lab 0.2](https://github.com/MyLixxy/Circuit-Master/releases/download/godot-eval-0.2/CircuitMaster-0.2-arm64.apk) · [Web comparison](https://mylixxy.github.io/Circuit-Master/?perf=144) · [Matched Level 1 procedure](https://github.com/MyLixxy/Circuit-Master/blob/main/docs/3d/benchmark.md)
+
+The evaluation APK targets 64-bit ARM phones running Android 7 or later with OpenGL ES 3. Use a test device that allows installing a debug-signed APK. Open the downloaded file, choose **Install**, then **Open**. Play in landscape. No internet permission is requested. If an older evaluation uses a different key, uninstall only that test app first if you accept losing its local data. Turn off permission to install unknown apps for the download source afterwards.
+
+Tap **FPS** for measured post-draw frame intervals, reported display Hz, output pixels and estimated 3D pixels. Tap **15 s** to hold a sample, then **Live** to resume. The bars toggle Eco (mobile default, 75% scale, 30 FPS) and High (100%, shadows, 4× MSAA, 60 FPS). **Target** switches either to a 144 FPS ceiling and back without changing graphics. Android 11+ may accept a Surface frame rate hint. “Requested” only confirms the API call. “No hint” leaves refresh selection to Android. The OS, battery policy, thermals and V-Sync can still limit delivery.
 
 **From source** — Download [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) for your computer and extract it. Download the experimental branch or the project ZIP and extract that too. Open Godot, click **Import**, choose this folder’s **project.godot**, and click **Import & Edit**. Wait for the icon to import, then press **F5**. The scene builds the workshop when you run it. No Node.js, browser, .NET, add-ons or export templates are needed to play in Godot.
 
@@ -51,3 +55,6 @@ godot --resolution 1280x800 --script tests/render_sample.gd
 ```
 
 For exports, install matching templates in **Editor → Manage Export Templates** and create a **build** folder. Use **Project → Export** and select Linux, Windows or Android. For Android configure the [Android SDK and Java paths](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and use a local debug keystore. Keep signing keys outside the project. Include the [engine and third-party notices](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html) when distributing builds.
+
+
+The 0.2 APK uses the 4.7.2 Android release template and a local evaluation key. For a comparable export copy Godot’s matching LICENSE.txt and COPYRIGHT.txt into build/, set GODOT_ANDROID_KEYSTORE_RELEASE_PATH, GODOT_ANDROID_KEYSTORE_RELEASE_USER and GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD outside the repo, and run `godot --headless --export-release Android build/CircuitMaster-0.2-arm64.apk`. Check with `apksigner verify --verbose`, `zipalign -c -P 16 4` and `aapt dump badging` on the file.
