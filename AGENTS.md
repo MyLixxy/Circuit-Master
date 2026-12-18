@@ -1,6 +1,6 @@
 # Circuit Master
 
-Circuit Master teaches electronics in Chrome on Android. Players build circuits on a top-down breadboard and apply power to explore electrical and thermal behavior.
+Circuit Master teaches electronics in Chrome on Android. Players build circuits on an interactive breadboard and apply power to explore electrical and thermal behavior.
 
 ## Leadership
 
@@ -25,13 +25,13 @@ Circuit Master teaches electronics in Chrome on Android. Players build circuits 
 
 ## Technical constraints
 
-- Use Vite, strict TypeScript and HTML5 2D Canvas only. No Three.js, heavy game engines or external UI component libraries.
+- Use Vite and strict TypeScript. Director-approved direction (2026-12-18): actual 3D rendering for the game workshop, with realistic materials, lighting and geometry. Three.js/WebGL is permitted; the C.E.O. selects and validates the implementation. Canvas 2D remains permitted for schematic views and supporting UI. Avoid heavy game engines and external UI component libraries.
 - Keep the bundle small and target 60 FPS on budget Android phones. Account for `window.devicePixelRatio` for sharp rendering.
 - Keep every source file modular and under 250 lines.
 
 ## Architecture
 
-Preserve the existing folder structure.
+Preserve the existing simulation, shared types and level architecture. The C.E.O. may restructure rendering and input modules as necessary for the approved 3D migration. The renderer descriptions below describe the existing implementation until migration is complete.
 
 - `src/main.ts` connects level data, simulation, controls and the live display.
 - `src/types.ts` defines shared immutable types. Never rename or break exported types without explicit instructions.
