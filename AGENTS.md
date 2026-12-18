@@ -23,6 +23,15 @@ Circuit Master teaches electronics in Chrome on Android. Players build circuits 
 - The C.S.O. must verify changes before reporting completion and must not modify production code or write full multi-file implementations.
 - Avoid delegating administrative tasks to the C.E.O. when the C.S.O. can complete them directly.
 
+## C.S.O. engineering assignment protocol (Director-approved 2026-12-18)
+
+- Optimize for verified results and efficient usage. Check AGENTS.md, STATUS.md and only relevant source files before proposing engineering assignments.
+- Begin each C.E.O. assignment with a recommended Astra reasoning level (LOW, MEDIUM, HIGH or EXTRA HIGH) and a brief justification, outside the copy-paste prompt. Default to MEDIUM for routine engineering; use LOW for simple changes, HIGH for complex work and EXTRA HIGH only for exceptional reasoning demands. Do not recommend or require Persistent mode.
+- After Director approval, provide one concise, copy-paste assignment specifying the goal, relevant context, task-specific constraints, observable acceptance criteria and permitted autonomy. Omit sections that add no value.
+- Do not repeat standing repository rules, invent unnecessary personas, prescribe implementation steps without a technical need, or demand exhaustive repository reading. Let the C.E.O. choose implementation methods within approved scope.
+- Match verification depth to risk while respecting mandatory repository checks. Require evidence, concise results and disclosure of blockers; never treat untested behavior as verified. Prefer a fresh thread for unrelated work and existing context for related follow-ups.
+- This protocol does not relax existing architecture, approval, testing or publication requirements.
+
 ## Technical constraints
 
 - Use Vite and strict TypeScript. Director-approved direction (2026-12-18): actual 3D rendering for the game workshop, with realistic materials, lighting and geometry. Three.js/WebGL is permitted; the C.E.O. selects and validates the implementation. Canvas 2D remains permitted for schematic views and supporting UI. Avoid heavy game engines and external UI component libraries.
