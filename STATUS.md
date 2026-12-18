@@ -4,6 +4,12 @@
 
 [Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It remains the independent starter workbench. Open Chapters for advanced lessons.
 
+## Godot experiment · Director review only
+
+2026-12-18 UTC — [Evaluation 0.2](prototype/godot/README.md) adds optional live and 15-second frame measurements, an independent 144 FPS target and a guarded Android Surface request. High and Eco graphics and default caps remain unchanged. Godot 4.7.2 passed 1,014 powered configurations, headless and rendered workshop tests and a timed Linux software-rendered run. ARM64 release-template export with an evaluation key passed v2/v3 signature, permissions, SDK and alignment checks. Editor debug/ADB sockets were sandboxed. Branch npm build and 26 tests passed with the existing chunk warning. Pending Xiaomi Pad 7 installation, high refresh request, sustained performance and real touch tests. Keep this experiment separate.
+
+Earlier baseline — [Standalone Level 1](prototype/godot/README.md) on the experimental branch. Production remains the web game. No migration or merge approved. Godot 4.7.2 circuit tests, Linux rendered input checks, Linux launch, Windows archive checks and Android APK signature verification passed. The production build passed with the existing chunk warning and all web tests passed (26 at the branch base, 27 on the separately checked e5eece4). Windows and Android runtime, hardware performance and audible output remain unverified. [Evaluation and proposed device checks](prototype/godot/EVALUATION.md).
+
 ## Administrative updates
 
 - Director approved Claude as L.A. (Lead Artist), reporting to the C.S.O., and granted the C.S.O. administrative documentation clearance. See AGENTS.md. No production code changes.
