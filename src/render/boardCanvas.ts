@@ -35,7 +35,7 @@ function drawCurrent(c: C, s: Scene, lab: Orbit) {
   if (!s.flowing || s.snap) return
   const path = route(s)
   if (!path) return
-  let pts = [{ x: 12, y: 26 }]
+  let pts = [lab?.elevated(37, 26) ?? { x: 12, y: 26 }]
   for (const { p, i } of path.steps) {
     let seg = lab
       ? lab.track(p)
@@ -44,7 +44,7 @@ function drawCurrent(c: C, s: Scene, lab: Orbit) {
         : [p.ends[0], lift(frame(p).x, frame(p).y, p.type == 'led' ? 34 : 14, s), p.ends[1]]
     pts = pts.concat(i ? [...seg].reverse() : seg)
   }
-  pts.push({ x: 12, y: 48 })
+  pts.push(lab?.elevated(37, 48) ?? { x: 12, y: 48 })
   c.save()
   c.shadowColor = '#ffd34d'
   c.shadowBlur = 3
@@ -97,7 +97,9 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
     const dt = Math.min(0.05, (ms - last) / 1000)
     last = ms
     state.time = ms / 1000
-    const dpr = devicePixelRatio || 1,
+    const live = lab && state.target < 0.75 ? lab : undefined
+    document.body.classList.toggle('diagram', !live)
+    const dpr = Math.min(devicePixelRatio || 1, 2),
       w = cv.clientWidth,
       h = cv.clientHeight
     if (cv.width != pixelSize(w, dpr) || cv.height != pixelSize(h, dpr)) {
@@ -105,7 +107,7 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
       cv.parentElement!.style.setProperty('--distance', h * distance + 'px')
       base.height = cv.height = pixelSize(h, dpr)
     }
-    const k = Math.min(w / 466, h / 244)
+    const k = Math.min(w / 466, h / (live ? 244 : 290))
     if (k <= 0) {
       requestAnimationFrame(tick)
       return
@@ -115,7 +117,6 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
     state.viewMorph += Math.abs(diff) < 0.003 ? diff : diff * (1 - Math.exp(-dt * 14))
     fit(w, h, k)
     const until = update(state.time)
-    const live = lab && state.target < 0.75 ? lab : undefined
     if (lab) {
       lab.cv.hidden = !live
       base.hidden = !!live
@@ -130,7 +131,7 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
     }
     for (const q of state.smoke) {
       q.age += dt
-      q.y -= (30 * dt) / state.compression
+      q.y -= (30 * dt) / (live ? 1 : state.compression)
       q.x += Math.sin(q.age * 4) * 8 * dt
     }
     state.smoke = state.smoke.filter((q) => q.age < 2)

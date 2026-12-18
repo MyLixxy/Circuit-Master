@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   display: grid;
-  background: linear-gradient(140deg, #0d172580, #15162c99);
+  background: linear-gradient(140deg, #242a2c, #171c20);
   font-size: clamp(15px, 1.16vw, 20px);
   overflow: auto;
   padding: max(12px, env(safe-area-inset-top)) max(14px, 2vw) max(14px, env(safe-area-inset-bottom));
@@ -12,7 +12,7 @@
 #academy a { color: var(--gold); text-decoration: none; font-weight: 900 }
 #academy small { font-weight: 900; letter-spacing: .095em }
 #academy h1 { font-size: 1.85em }
-#academy h2 { font: 1.65em/1.1 Lilita; margin: .68em 0 .36em }
+#academy h2 { font: 1.65em/1.1 system-ui; margin: .68em 0 .36em }
 #academy h3 { color: var(--mint); margin: .7em 0 }
 #academy p { margin: .55em 0 .95em }
 #academy button { font-weight: 850; padding: .5em .82em; min-height: 41px; white-space: normal }
@@ -25,7 +25,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  background: #0c2037;
+  background: #202a30;
   border: 1px solid #617f97;
   border-radius: 13px;
   padding: .63em .9em;
@@ -37,7 +37,7 @@
   min-width: 2.4em;
   text-align: center;
   padding: .38em;
-  font: 1.05em Lilita;
+  font: 1.05em system-ui;
 }
 .course-list span { color: white; font-weight: 850; line-height: 1.2 }
 .course-list small { display: block; font-size: .68em; margin-bottom: .28em }
@@ -58,7 +58,7 @@
 .lab-head { display: flex; align-items: center; grid-column: 1/-1; gap: 1em }
 .lab-head h1 { text-shadow: 0 2px 5px #070c1b }
 .lab-head a, #caution, #reading, #storage {
-  background: #102033eb;
+  background: #172027ed;
   padding: .5em .85em;
   border-radius: 12px;
   text-align: center;
@@ -88,7 +88,7 @@
 #work input {
   width: 100%;
   min-width: 0;
-  font: 700 1.12em Nunito;
+  font: 700 1.12em system-ui;
   padding: .48em;
   background: #0f2237;
   color: var(--mint);
@@ -112,8 +112,9 @@
   margin-top: 1em;
   display: block;
   padding: .68em;
-  background: linear-gradient(#ffe6a1, #ffb83e);
-  color: #3b2116;
+  background: #486350;
+  color: #ecf6ef;
+  border: 1px solid #96bd9c;
   text-align: center;
   text-shadow: none;
   width: 100%;
@@ -127,7 +128,7 @@
   max-width: min(94%, 520px);
   padding: 1.5em;
   color: inherit;
-  background: #182f45;
+  background: #172027;
   border: 2px solid var(--gold);
   border-radius: 18px;
   max-height: 86dvh;

@@ -74,7 +74,7 @@ function refresh() {
       trip.resistorPower.toFixed(3) +
       ' W. Reset to retry.'
     : !powered
-      ? 'Drag parts to move. Drag empty space to orbit. Pinch to zoom.'
+      ? 'Light the red LED · Drag parts or wire ends'
       : r.short
         ? 'Short circuit · Separate the power rails.'
         : checks.victory
@@ -93,9 +93,7 @@ function refresh() {
   status.textContent = message
   el('ma').textContent = (r.state === 'FORWARD' ? r.ledCurrent * 1000 : 0).toFixed(2)
   el('powerW').textContent = watts.toFixed(3)
-  el('meter').style.setProperty('--current', Math.max(0, Math.min(100, (r.ledCurrent / 0.03) * 100)) + '%')
-  el('meter').style.setProperty('--watts', Math.min(100, (watts / 0.25) * 100) + '%')
-  el('power').querySelector('span')!.textContent = powered ? 'Power OFF' : 'Power ON'
+  el('power').querySelector('span')!.textContent = powered ? 'Switch off' : 'Power on'
   el('power').setAttribute('aria-pressed', String(powered))
   for (const btn of el('choices').children)
     btn.setAttribute('aria-pressed', String(Number(btn.id) === scene.ohms))
@@ -104,15 +102,6 @@ for (const r of level.resistances) {
   const btn = document.createElement('button')
   btn.id = String(r)
   btn.textContent = r + ' Ω'
-  const body = document.createElement('i')
-  const colors =
-    r === 100
-      ? ['#793312', '#121319', '#793312']
-      : r === 390
-        ? ['#ff6415', '#fff', '#793312']
-        : ['#af1812', '#af1812', '#af1812']
-  colors.forEach((v, i) => body.style.setProperty('--' + 'abc'[i], v))
-  btn.prepend(body)
   btn.onclick = () => {
     scene.selected = scene.parts.find((p) => p.type === 'resistor')
     scene.pulse = scene.time
@@ -146,7 +135,6 @@ const morph = el('morph') as HTMLInputElement
 function view(n: number) {
   scene.target = n / 100
   morph.value = String(n)
-  document.body.classList.toggle('blue', n > 35)
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
     b.setAttribute('aria-pressed', String(Number(b.dataset.mode) === Math.round(n / 50) * 50))
   }
@@ -155,18 +143,6 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]'))
   b.onclick = () => view(Number(b.dataset.mode))
 morph.oninput = () => view(morph.valueAsNumber)
 view(0)
-for (let i = 0; i < 24; i++) {
-  const mote = document.createElement('i')
-  mote.style.cssText =
-    'left:' +
-    Math.random() * 95 +
-    '%;top:' +
-    Math.random() * 95 +
-    '%;animation-delay:-' +
-    Math.random() * 7 +
-    's'
-  el('dust').append(mote)
-}
 document.fonts.ready.then(() => scene.revision++)
 refresh()
 start(el('game') as HTMLCanvasElement, scene, refresh, (now) => {

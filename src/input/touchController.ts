@@ -1,5 +1,5 @@
 import type { Orbit } from '../render/workshop'
-import { unproject } from './projection'
+import { unproject, targetDistance } from './projection'
 import { C, Scene, Part, Cursor, TAU, line, box, text, lift } from '../render/primitives'
 import { frame } from '../render/components'
 import { HOLES } from '../sim/breadboard'
@@ -91,17 +91,19 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
     const h = found
     if (h && h.id !== 'T+1' && h.id !== 'T-1' && !state.parts.some((o) => o !== p && o.ends.includes(h))) return h
   }
+  let powerTap: Position | undefined
   cv.onpointerdown = (e) => {
     const q = local(e)
     cv.setPointerCapture(e.pointerId)
     fingers.set(e.pointerId, q)
     if (fingers.size > 1) {
+      powerTap = undefined
       drag = state.drag = null
       return
     }
-    const button = live()?.project(-33, 383, 17)
+    const button = live()?.battery()
     if (button && Math.hypot(button.x - q.px, button.y - q.py) < Math.max(18, state.view.s * 15)) {
-      document.getElementById('power')!.click()
+      powerTap = q
       return
     }
     let hit: Hit | undefined,
@@ -114,13 +116,8 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
           : [{ i: -1, ...lift(f.x, f.y, p.type === 'led' ? 34 : 14, state) }]
       for (const t of list) {
         const orbit = live()
-        const pt = orbit?.project(
-          t.i < 0 ? f.x : t.x,
-          t.i < 0 ? f.y : t.y,
-          p.type === 'led' ? 26 : p.type === 'wire' ? 9 : 13,
-        )
-        const d = pt
-          ? Math.hypot(pt.x - q.px, pt.y - q.py) / Math.max(0.8, state.view.s)
+        const d = orbit
+          ? orbit.distance(p, t.i, q.px, q.py) / Math.max(0.75, state.view.s * 0.72)
           : Math.hypot(
               Math.max(0, Math.abs(t.x - q.wx) - (p.type === 'resistor' ? 16 : 0)),
               (t.y - q.wy) * state.compression,
@@ -160,6 +157,7 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
     }
     const previous = fingers.get(e.pointerId)!
     fingers.set(e.pointerId, q)
+    if (powerTap && Math.hypot(powerTap.px - q.px, powerTap.py - q.py) > 5) powerTap = undefined
     if (!drag) {
       if (live()) {
         lab!.rotate(q.px - previous.px, q.py - previous.py)
@@ -187,7 +185,11 @@ export function controls(cv: HTMLCanvasElement, state: Scene, refresh: () => voi
     state.pulse = state.time
     refresh()
   }
+  cv.onpointerup = () => {
+    if (powerTap) document.getElementById('power')!.click()
+  }
   cv.onlostpointercapture = (e) => {
+    powerTap = undefined
     fingers.delete(e.pointerId)
     drag = state.drag = null
   }

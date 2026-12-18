@@ -5,7 +5,7 @@ import { frame } from './components'
 export function effects(c: C, s: Scene, lab: Orbit) {
   const led = frame(s.parts.find((p) => p.type === 'led')!)
   const o = lab?.elevated(led.x, led.y, 26) ?? lift(led.x, led.y, 34, s)
-  const u = s.compression
+  const u = lab ? 1 : s.compression
   c.save()
   c.translate(o.x, o.y)
   c.scale(1, 1 / u)
@@ -67,7 +67,8 @@ export function effects(c: C, s: Scene, lab: Orbit) {
   if (s.selected && (age < 0.42 || s.drag)) {
     for (const h of s.selected.ends) {
       c.save()
-      c.translate(h.x, h.y)
+      const pt = lab?.elevated(h.x, h.y) ?? h
+      c.translate(pt.x, pt.y)
       c.scale(1, 1 / u)
       c.globalAlpha = s.drag ? 1 : clamp(1 - age / 0.42)
       c.beginPath()

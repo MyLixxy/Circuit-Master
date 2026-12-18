@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
+import { targetDistance } from '../src/input/projection'
 import { hole, HOLES } from '../src/sim/breadboard'
 import { position, cable, pitch } from '../src/render/models'
-import { OrthographicCamera, Plane, Vector3, Raycaster, Vector2 } from 'three'
+import { PerspectiveCamera, Plane, Vector3, Raycaster, Vector2 } from 'three'
 
 test('jumper arc meets both sockets above the deck', () => {
   const ends: [ReturnType<typeof hole>, ReturnType<typeof hole>] = [hole('T+2'), hole('A3')]
@@ -11,7 +12,7 @@ test('jumper arc meets both sockets above the deck', () => {
   expect(arc.getPoint(0.5).z).toBeGreaterThan(30)
 })
 test('all sockets project back onto the rotated circuit plane', () => {
-  const camera = new OrthographicCamera(-250, 250, 220, -220, 1, 2000)
+  const camera = new PerspectiveCamera(42, 1.65, 1, 4400)
   camera.position.set(210, -390, 430)
   camera.up.set(0, 0, 1)
   camera.lookAt(0, 0, 0)
@@ -21,7 +22,16 @@ test('all sockets project back onto the rotated circuit plane', () => {
     const q = position(h).project(camera)
     ray.setFromCamera(new Vector2(q.x, q.y), camera)
     const v = ray.ray.intersectPlane(new Plane(new Vector3(0, 0, 1)), new Vector3())!
-    expect(v.x + 155).toBeCloseTo(h.x)
-    expect(230 - v.y / pitch).toBeCloseTo(h.y)
+    expect(v.x + 180).toBeCloseTo(h.x)
+    expect(223 - v.y / pitch).toBeCloseTo(h.y)
   }
+})
+
+test('rotated parts can be picked along their length but not beyond their tips', () => {
+  const a = { x: 10, y: 20 },
+    b = { x: 70, y: 100 }
+  expect(targetDistance(40, 60, a, b)).toBe(0)
+  expect(targetDistance(44, 57, a, b)).toBe(5)
+  expect(targetDistance(76, 108, a, b)).toBe(10)
+  expect(targetDistance(13, 24, a, a)).toBe(5)
 })
