@@ -1,6 +1,6 @@
 # Circuit Master status
 
-**Last updated 2026-12-18 (UTC)** · **Phase — Shared 3D workbench**
+**Last updated 2026-12-19 (UTC)** · **Phase — Level 1 performance evaluation**
 
 [Level 1](src/levels/one.ts), “Light the red LED”, is on `main` via [PR #2](https://github.com/MyLixxy/Circuit-Master/pull/2). It remains the independent starter workbench. Open Chapters for advanced lessons.
 
@@ -9,6 +9,8 @@
 - Director approved Claude as L.A. (Lead Artist), reporting to the C.S.O., and granted the C.S.O. administrative documentation clearance. See AGENTS.md. No production code changes.
 
 ## Implemented
+
+- [Pad 7 benchmark and test links](docs/3d/benchmark.md). Optional Web FPS panel with Auto, 60 and 144 targets, game and scene redraw counts, loop timing, buffer sizes and held 15-second samples. Web caching, camera resolution policy, chapter player and simulation are unchanged. The Android evaluation remains a separate experiment.
 
 - [Prototype comparison and controls](docs/3d/README.md). Level 1 and Chapter 001 now share the approved prototype’s Three.js perspective camera, lighting, battery, breadboard, mat and component materials. The starter retains 12 active columns and the original rail mapping. The chapter uses 30 columns, fixed training sockets, projected labels and a tighter view beside the lesson.
 - Drag empty space to orbit. Pinch or scroll to zoom, pan with two fingers while zoomed and use the circular arrow to recenter. Camera movement temporarily reduces pixel count. X-Ray reveals connected strips. Level 1 uses Canvas for effects, the schematic and compatibility fallback. Chapter 001 falls back to its interactive SVG schematic.
@@ -24,7 +26,7 @@
 
 ## In progress
 
-No additional gameplay features are confirmed in progress.
+Physical Pad 7 comparison pending. No platform change approved.
 
 ## Planned and approved work
 
@@ -44,6 +46,10 @@ Offline play and Android APK packaging with Capacitor remain project goals. Neit
 2. Review small-screen legibility and target sizes on hardware.
 
 ## Latest local checks
+
+2026-12-19 UTC — Web build passed with the existing 557 kB shared chunk warning. All 36 tests passed across eight files. Chromium software WebGL verified cached idle, orbit buffer changes, jumper disconnect/reconnect, 390 Ω victory, a held powered sample, polarity, burnout, schematic, chapter panel isolation and 2D fallback. No Android or sustained hardware results yet.
+
+## Earlier workbench checks
 
 On 2026-12-18, `npm run build` passed with a Vite size warning for the shared Three.js chunk (557 kB, 139 kB gzip). `npm test` passed 27 tests across seven files, including rotated component picking, socket projection, circuit behavior, thermal limits and chapter progression.
 

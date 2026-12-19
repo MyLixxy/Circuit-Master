@@ -1,3 +1,4 @@
+import { performancePanel } from './performance'
 import { Orbit, workshop } from './workshop'
 import { effects } from './effects'
 import { indicator } from './chassis'
@@ -82,6 +83,7 @@ export function drawScene(c: C, s: Scene) {
 
 export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, update: (now: number) => number) {
   const ctx = cv.getContext('2d')!
+  const panel = performancePanel()
   const lab = workshop(cv, state)
   const fit = controls(cv, state, refresh, lab)
   const base = document.querySelector<HTMLCanvasElement>('#base')!
@@ -94,6 +96,8 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
     c.setTransform(d * s, 0, 0, d * s * state.compression, x * d, y * d)
   }
   function tick(ms: number) {
+    requestAnimationFrame(tick)
+    if (!panel.due(ms)) return
     const dt = Math.min(0.05, (ms - last) / 1000)
     last = ms
     state.time = ms / 1000
@@ -108,20 +112,18 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
       base.height = cv.height = pixelSize(h, dpr)
     }
     const k = Math.min(w / 466, h / (live ? 244 : 290))
-    if (k <= 0) {
-      requestAnimationFrame(tick)
-      return
-    }
+    if (k <= 0) return
     state.compression = Math.min(0.94, h / (536 * k))
     const diff = state.target - state.viewMorph
     state.viewMorph += Math.abs(diff) < 0.003 ? diff : diff * (1 - Math.exp(-dt * 14))
     fit(w, h, k)
     const until = update(state.time)
+    let sceneDrawn = false
     if (lab) {
       lab.cv.hidden = !live
       base.hidden = !!live
       cv.classList.toggle('flat', !!live)
-      if (live) lab.render(w, h, dpr, k)
+      if (live) sceneDrawn = lab.render(w, h, dpr, k)
     }
     const led = state.parts.find((p) => p.type == 'led')!
     if (state.time < until && Math.random() < dt * 18) {
@@ -155,6 +157,7 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
       bg.clearRect(0, 0, base.width, base.height)
       transform(bg, dpr)
       drawScene(bg, state)
+      sceneDrawn = true
     }
     if (live) {
       old = ''
@@ -181,8 +184,8 @@ export function start(cv: HTMLCanvasElement, state: Scene, refresh: () => void, 
         drawLoupe(ctx, state, w, live?.cv ?? base)
       }
     }
+    panel.frame(live?.cv, cv, sceneDrawn, sceneDrawn || active || animate)
     active = animate
-    requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
 }

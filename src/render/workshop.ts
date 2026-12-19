@@ -59,7 +59,7 @@ export function workshop(game: HTMLCanvasElement, s: Scene) {
     const moving = s.time < movingUntil
     const id = [s.revision, s.flash, s.overload].join()
     const key = [w, h, dpr, next, id, moving, s.viewMorph >= 0.25].join()
-    if (key === old) return
+    if (key === old) return false
     old = key
     if (geometry !== id) {
       geometry = id
@@ -70,6 +70,7 @@ export function workshop(game: HTMLCanvasElement, s: Scene) {
     strips.visible = s.viewMorph >= 0.25
     lab!.draw(zoom, dx, dy, moving)
     scale = Math.max(0.3, Math.min(w / 650, h / 440) * zoom)
+    return true
   }
   // Effects run in screen space. Project every elevated point individually under perspective.
   function screen(v: T.Vector3) {

@@ -23,6 +23,16 @@
     </header>
     <main>
       <div id="stage">
+        <div id="performance">
+          <button id="fps" aria-pressed="false" aria-label="Performance overlay">FPS</button>
+          <select id="target" aria-label="Frame rate target" hidden>
+            <option value="0">Auto</option>
+            <option value="60">Target 60</option>
+            <option value="144">Target 144</option>
+          </select>
+          <button id="sample" title="Measure for 15 seconds" hidden>15 s</button>
+          <div id="timing" hidden></div>
+        </div>
         <button id="home" title="Center camera" aria-label="Center camera">⟳</button>
         <canvas id="base" aria-hidden="true"></canvas
         ><canvas
