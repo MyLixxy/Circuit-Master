@@ -8,3 +8,16 @@ nav { margin-left:auto }
 aside {bottom:max(var(--edge),env(safe-area-inset-bottom));padding-bottom:16px;flex-wrap:wrap}
 #panelRow {flex-wrap:wrap}
 #choices button {font-size:14px; padding:10px}
+#performance {position:absolute;z-index:1;left:var(--edge);top:92px;pointer-events:none}
+#performance :is(button,select) {
+  pointer-events:auto;font:600 13px system-ui;padding:7px 9px;min-height:36px;
+  border:1px solid #687780;border-radius:7px;color:white;background:#172027ed
+}
+#performance button[aria-pressed=true] {background:#486350}
+#timing {
+  margin-top:4px;padding:7px 9px;white-space:pre;
+  font:12px/1.45 monospace;background:#10191fed;border-radius:7px;color:#d7f7df
+}
+@media(max-width:710px) {#performance {top:116px}}
+@media(orientation:landscape) and (max-height:540px) {#performance {top:57px}}
+.diagram #performance {top:6px}
