@@ -10,7 +10,9 @@ An independent, offline experiment in a 3D electronics workshop. Can you get a r
 
 **Linux x64** — Extract the Linux ZIP. In that folder open a terminal and run `chmod +x CircuitMaster.x86_64` followed by `./CircuitMaster.x86_64`. A graphical desktop with OpenGL 3.3 support is required.
 
-**Android** — [Download Circuit Master Lab 0.2](https://github.com/MyLixxy/Circuit-Master/releases/download/godot-eval-0.2/CircuitMaster-0.2-arm64.apk) · [Web comparison](https://mylixxy.github.io/Circuit-Master/?perf=144) · [Matched Level 1 procedure](https://github.com/MyLixxy/Circuit-Master/blob/main/docs/3d/benchmark.md)
+**Android** — [Download Circuit Master Lab 0.2](https://raw.githubusercontent.com/MyLixxy/Circuit-Master/godot-apk-0.2/CircuitMaster-0.2-arm64.apk) · [Web comparison](https://mylixxy.github.io/Circuit-Master/?perf=144) · [Matched Level 1 procedure](https://github.com/MyLixxy/Circuit-Master/blob/main/docs/3d/benchmark.md)
+
+APK SHA-256 `987051f8be9cf9381ebea65e5bdb9f64f47c6400c7fccacf66a192573b93e0d7`
 
 The evaluation APK targets 64-bit ARM phones running Android 7 or later with OpenGL ES 3. Use a test device that allows installing a debug-signed APK. Open the downloaded file, choose **Install**, then **Open**. Play in landscape. No internet permission is requested. If an older evaluation uses a different key, uninstall only that test app first if you accept losing its local data. Turn off permission to install unknown apps for the download source afterwards.
 
